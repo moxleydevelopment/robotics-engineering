@@ -1066,4 +1066,1210 @@ check button
  ↓
 check again
  ↓
-check
+check again
+```
+
+the program registers event handlers:
+
+```text
+BUTTON PRESS
+     ↓
+handle_pressed()
+```
+
+and:
+
+```text
+BUTTON RELEASE
+     ↓
+handle_released()
+```
+
+This event-driven model becomes increasingly useful as the robotics systems become more complex.
+
+---
+
+# 🧪 27. Project 3C Tests
+
+## T04 - Press Callback
+
+Expected:
+
+```text
+One BUTTON PRESSED event
+```
+
+Actual:
+
+```text
+[record]
+```
+
+Status:
+
+```text
+⬜ NOT RUN
+```
+
+---
+
+## T05 - Release Callback
+
+Expected:
+
+```text
+One BUTTON RELEASED event
+```
+
+Actual:
+
+```text
+[record]
+```
+
+Status:
+
+```text
+⬜ NOT RUN
+```
+
+---
+
+# 🌀 28. Project 3D - Observe Mechanical Bounce
+
+This experiment intentionally begins with:
+
+```text
+No software debounce
+```
+
+File:
+
+```text
+src/bounce_counter.py
+```
+
+The goal is not to force a particular result.
+
+The goal is to determine experimentally whether the actual switch produces repeated transitions and how often.
+
+---
+
+## Raw Test
+
+Configure:
+
+```python
+button = Button(
+    BUTTON_PIN,
+    pull_up=True,
+    bounce_time=None,
+)
+```
+
+Count callbacks produced by a controlled set of physical actuations.
+
+---
+
+## Experimental Procedure
+
+1. Start the program.
+2. Confirm `bounce_time=None`.
+3. Perform a documented number of deliberate button presses.
+4. Count generated press events.
+5. Repeat multiple trials.
+6. Record results.
+7. Stop the program.
+8. Enable debounce.
+9. Repeat the identical procedure.
+
+---
+
+# 📊 29. Bounce Dataset
+
+Create:
+
+```text
+data/bounce-results.csv
+```
+
+Structure:
+
+```csv
+trial,debounce_s,physical_presses,press_events,extra_events
+1,0.00,,,
+2,0.00,,,
+3,0.00,,,
+4,0.05,,,
+5,0.05,,,
+6,0.05,,,
+```
+
+Do not fabricate the data.
+
+---
+
+# 🧹 30. Apply Debouncing
+
+Modify to:
+
+```python
+button = Button(
+    BUTTON_PIN,
+    pull_up=True,
+    bounce_time=0.05,
+)
+```
+
+Repeat the same experiment.
+
+Compare:
+
+```text
+Raw events
+    vs.
+Debounced events
+```
+
+---
+
+# 📈 31. Bounce Analysis
+
+| Configuration | Physical Presses | Recorded Press Events | Extra Events |
+|---|---:|---:|---:|
+| No debounce | `[measure]` | `[measure]` | `[calculate]` |
+| Debounced | `[measure]` | `[measure]` | `[calculate]` |
+
+### Questions
+
+1. Did the actual switch exhibit observable bounce?
+2. If yes, how many extra events occurred?
+3. Did debounce reduce the extra events?
+4. Did the chosen debounce interval introduce noticeable response delay?
+5. Is 50 ms justified by this experiment?
+
+### Analysis
+
+> [Student analysis]
+
+---
+
+# 📐 32. Project 3E - Tilt Status System
+
+## Objective
+
+Build the first simple **sensor-to-decision-to-output** robotics subsystem.
+
+Architecture:
+
+```text
+Tilt Switch
+    ↓
+GPIO4
+    ↓
+Python
+    ↓
+State Decision
+    ↓
+ ┌──┴──┐
+ ↓     ↓
+Green  Red
+READY  TILT
+```
+
+---
+
+# 💻 33. Tilt Status Software
+
+File:
+
+```text
+src/tilt_status.py
+```
+
+Suggested structure:
+
+```python
+from datetime import datetime
+from pathlib import Path
+from signal import pause
+
+from gpiozero import Button, LED
+
+
+TILT_PIN = 4
+GREEN_LED_PIN = 25
+RED_LED_PIN = 17
+
+LOG_FILE = Path("data/events.log")
+
+tilt = Button(
+    TILT_PIN,
+    pull_up=True,
+    bounce_time=0.05,
+)
+
+green_led = LED(GREEN_LED_PIN)
+red_led = LED(RED_LED_PIN)
+
+
+def timestamp():
+    return datetime.now().isoformat(timespec="milliseconds")
+
+
+def write_event(state):
+    message = f"{timestamp()} {state}"
+
+    print(message)
+
+    with LOG_FILE.open("a", encoding="utf-8") as log_file:
+        log_file.write(message + "\n")
+
+
+def ready():
+    red_led.off()
+    green_led.on()
+    write_event("READY")
+
+
+def tilted():
+    green_led.off()
+    red_led.on()
+    write_event("TILT")
+
+
+def all_off():
+    green_led.off()
+    red_led.off()
+
+
+tilt.when_pressed = tilted
+tilt.when_released = ready
+
+
+try:
+    all_off()
+
+    if tilt.is_pressed:
+        tilted()
+    else:
+        ready()
+
+    print("Monitoring tilt sensor. Press Ctrl+C to stop.")
+
+    pause()
+
+except KeyboardInterrupt:
+    print("\nStopping.")
+
+finally:
+    all_off()
+    tilt.close()
+    green_led.close()
+    red_led.close()
+```
+
+---
+
+# ⚠️ 34. Verify Tilt Orientation
+
+The software names:
+
+```text
+READY
+```
+
+and:
+
+```text
+TILT
+```
+
+must match the physical switch behavior.
+
+Before accepting the implementation:
+
+1. Hold the sensor in the intended READY orientation.
+2. Read `tilt.is_pressed`.
+3. Rotate the sensor.
+4. Read the state again.
+5. Document which physical orientation closes the switch.
+6. Adjust the callback mapping if necessary.
+
+Do not keep incorrect semantics merely because the initial code assumed a particular orientation.
+
+---
+
+# 📝 35. Event Logging
+
+The application writes:
+
+```text
+data/events.log
+```
+
+Example **format**:
+
+```text
+YYYY-MM-DDTHH:MM:SS.mmm READY
+YYYY-MM-DDTHH:MM:SS.mmm TILT
+YYYY-MM-DDTHH:MM:SS.mmm READY
+```
+
+Your actual file must contain real experimental timestamps.
+
+---
+
+# 🧪 36. Tilt-System Tests
+
+## T06 - Startup State
+
+### Expected
+
+The visual state matches the actual physical tilt-switch state at startup.
+
+### Actual
+
+```text
+[record]
+```
+
+### Status
+
+```text
+⬜ NOT RUN
+```
+
+---
+
+## T07 - READY State
+
+### Physical Condition
+
+Sensor in documented READY orientation.
+
+### Expected
+
+```text
+Green LED = ON
+Red LED   = OFF
+Log       = READY
+```
+
+### Actual
+
+```text
+[record]
+```
+
+### Status
+
+```text
+⬜ NOT RUN
+```
+
+---
+
+## T08 - TILT State
+
+### Physical Condition
+
+Sensor moved into documented TILT orientation.
+
+### Expected
+
+```text
+Green LED = OFF
+Red LED   = ON
+Log       = TILT
+```
+
+### Actual
+
+```text
+[record]
+```
+
+### Status
+
+```text
+⬜ NOT RUN
+```
+
+---
+
+## T09 - Repeated Transitions
+
+Perform multiple:
+
+```text
+READY → TILT → READY
+```
+
+cycles.
+
+Expected:
+
+- one logical transition per physical change
+- LED state matches sensor interpretation
+- event sequence is logged
+- no program crash
+
+Actual:
+
+```text
+[record]
+```
+
+Status:
+
+```text
+⬜ NOT RUN
+```
+
+---
+
+## T10 - Shutdown
+
+Stop with:
+
+```text
+Ctrl+C
+```
+
+Expected:
+
+```text
+Green LED = OFF
+Red LED   = OFF
+```
+
+Actual:
+
+```text
+[record]
+```
+
+Status:
+
+```text
+⬜ NOT RUN
+```
+
+---
+
+# 🐞 37. Intentional Safe Fault
+
+Select a safe fault with Raspberry Pi power removed before changing wiring.
+
+Recommended diagnostic exercise:
+
+```text
+Disconnect the tilt-switch ground jumper.
+```
+
+Then restart the system and observe.
+
+---
+
+## Prediction
+
+Before introducing the fault:
+
+> [What do you predict the software will observe?]
+
+---
+
+## Observed Behavior
+
+```text
+[record]
+```
+
+---
+
+# 🔍 38. Root Cause Analysis
+
+Do not immediately assume:
+
+```text
+Python is broken.
+```
+
+Diagnose systematically.
+
+---
+
+## Layer 1 - Application
+
+Question:
+
+```text
+Is Python still running?
+```
+
+Evidence:
+
+```text
+[record]
+```
+
+---
+
+## Layer 2 - GPIO Interpretation
+
+Question:
+
+```text
+Does tilt.is_pressed change?
+```
+
+Evidence:
+
+```text
+[record]
+```
+
+---
+
+## Layer 3 - Wiring
+
+Power down.
+
+Inspect:
+
+```text
+GPIO4
+ ↓
+Tilt Switch
+ ↓
+GND
+```
+
+Evidence:
+
+```text
+[record]
+```
+
+---
+
+## Layer 4 - Component
+
+Use appropriate continuity testing with power removed.
+
+Does the physical switch open and close when its orientation changes?
+
+```text
+[record]
+```
+
+---
+
+## Verified Root Cause
+
+```text
+[record]
+```
+
+---
+
+# 🔧 39. Resolution
+
+Correction:
+
+```text
+[record]
+```
+
+Retest:
+
+```text
+T08
+```
+
+Result:
+
+```text
+⬜ NOT RUN
+```
+
+Then repeat:
+
+```text
+T09
+```
+
+Result:
+
+```text
+⬜ NOT RUN
+```
+
+The issue is not resolved until the relevant requirement passes again.
+
+---
+
+# 📷 40. Required Evidence
+
+Store under:
+
+```text
+media/
+```
+
+Required:
+
+```text
+media/bench-overview.jpg
+media/button-test.jpg
+media/ready-state.jpg
+media/tilt-state.jpg
+```
+
+Optional:
+
+```text
+media/tilt-demo.mp4
+media/bounce-demo.mp4
+```
+
+---
+
+# 📊 41. Test Summary
+
+| Test | Requirement | Status | Evidence |
+|---|---|---|---|
+| T01 | Button released detected | ⬜ | Terminal |
+| T02 | Button press detected | ⬜ | Terminal/photo |
+| T03 | Blocking wait verified | ⬜ | Terminal |
+| T04 | Press callback fires | ⬜ | Terminal |
+| T05 | Release callback fires | ⬜ | Terminal |
+| T06 | Correct startup state | ⬜ | Photo/log |
+| T07 | READY state correct | ⬜ | `media/ready-state.jpg` |
+| T08 | TILT state correct | ⬜ | `media/tilt-state.jpg` |
+| T09 | Repeated transitions reliable | ⬜ | `data/events.log` |
+| T10 | Safe shutdown | ⬜ | Observation |
+
+---
+
+# 📈 42. Expected vs. Actual Analysis
+
+## Digital Input
+
+| Condition | Expected | Actual | Result |
+|---|---|---|---|
+| Button released | Not pressed | `[observe]` | ⬜ |
+| Button pressed | Pressed | `[observe]` | ⬜ |
+| READY orientation | READY | `[observe]` | ⬜ |
+| TILT orientation | TILT | `[observe]` | ⬜ |
+
+---
+
+## Bounce
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| Raw input | May show repeated transitions | `[measure]` | ⬜ |
+| Debounced input | More stable events | `[measure]` | ⬜ |
+
+---
+
+# 🚀 43. Improvement
+
+Choose one improvement based on evidence.
+
+Possible improvements:
+
+```text
+Tune bounce_time
+Improve event log format
+Extract logging into a function
+Improve state naming
+Improve wire organization
+Add configuration constants
+Add runtime error handling
+```
+
+---
+
+## Improvement Selected
+
+```text
+[record]
+```
+
+## Reason
+
+> [Explain based on evidence.]
+
+## Before
+
+```text
+[measurement / behavior]
+```
+
+## After
+
+```text
+[measurement / behavior]
+```
+
+## Verification
+
+```text
+[Test ID]
+```
+
+---
+
+# 🎓 44. Lessons Learned
+
+## Digital Inputs
+
+> [What did you learn about HIGH/LOW input state?]
+
+---
+
+## Pull Resistors
+
+> [Why must inputs have a defined state?]
+
+---
+
+## Active-LOW Logic
+
+> [Explain why a pressed button can correspond to GPIO LOW.]
+
+---
+
+## Mechanical Systems
+
+> [What did you observe about switch bounce?]
+
+---
+
+## Python
+
+> [Compare polling, blocking waits, and callbacks.]
+
+---
+
+## Debugging
+
+> [How did you distinguish code behavior from physical wiring behavior?]
+
+---
+
+## Robotics
+
+> [Explain why sensors fundamentally change a system compared with Week 2 outputs.]
+
+---
+
+# 🧠 45. Knowledge Check
+
+## Question 1
+
+What is a floating digital input?
+
+### Answer
+
+> An input whose electrical state has not been intentionally biased to a defined logic HIGH or LOW.
+
+---
+
+## Question 2
+
+With the Week 3 pull-up configuration, what is the electrical state when the switch is open?
+
+### Answer
+
+```text
+HIGH
+```
+
+---
+
+## Question 3
+
+What happens electrically when the switch closes to ground?
+
+### Answer
+
+```text
+GPIO input transitions LOW.
+```
+
+---
+
+## Question 4
+
+Why can a button be logically "pressed" while the raw input is LOW?
+
+### Answer
+
+> The input is active-low. The physical switch closes the input to ground, while the device abstraction interprets that electrical state as the meaningful event "pressed."
+
+---
+
+## Question 5
+
+What is switch bounce?
+
+### Answer
+
+> A mechanical contact can produce multiple rapid electrical transitions while settling instead of one instantaneous clean transition.
+
+---
+
+## Question 6
+
+What does:
+
+```python
+bounce_time=0.05
+```
+
+represent?
+
+### Answer
+
+> GPIO Zero applies software bounce suppression for 0.05 seconds after a state change.
+
+---
+
+## Question 7
+
+What is the difference between:
+
+```python
+button.is_pressed
+```
+
+and:
+
+```python
+button.wait_for_press()
+```
+
+### Answer
+
+> `is_pressed` queries the current logical state. `wait_for_press()` blocks program progression until a press occurs.
+
+---
+
+## Question 8
+
+What does:
+
+```python
+button.when_pressed = handle_pressed
+```
+
+do?
+
+### Answer
+
+> It associates the `handle_pressed` callback with the button's press event so the function is executed when that event occurs.
+
+---
+
+## Question 9
+
+Why is this incorrect?
+
+```python
+button.when_pressed = handle_pressed()
+```
+
+### Answer
+
+> The parentheses invoke the function immediately and assign its return value instead of assigning the function itself as the callback.
+
+---
+
+## Question 10
+
+Why is event-driven programming valuable in robotics?
+
+### Answer
+
+> A robot commonly has multiple sensors and outputs that must react to events while the rest of the program continues operating. Event-driven callbacks allow responses to be associated with device events without structuring the entire application around one blocking input operation.
+
+---
+
+# 🗂️ 46. Required Artifact Checklist
+
+## Artifact 01 - README
+
+- [x] Objectives defined.
+- [x] Theory documented.
+- [ ] Experimental evidence completed.
+
+## Artifact 02 - Diagram
+
+- [ ] `diagrams/week03-digital-input-system.png`
+
+## Artifact 03 - Pin Map
+
+- [x] GPIO21 documented.
+- [x] GPIO4 documented.
+- [x] LED outputs documented.
+- [ ] Physical wiring independently verified.
+
+## Artifact 04 - Source Code
+
+- [ ] `src/button_poll.py`
+- [ ] `src/button_wait.py`
+- [ ] `src/button_events.py`
+- [ ] `src/bounce_counter.py`
+- [ ] `src/tilt_status.py`
+
+## Artifact 05 - Bench Evidence
+
+- [ ] `media/bench-overview.jpg`
+- [ ] `media/button-test.jpg`
+- [ ] `media/ready-state.jpg`
+- [ ] `media/tilt-state.jpg`
+
+## Artifact 06 - Test Procedure
+
+- [ ] T01-T10 documented.
+
+## Artifact 07 - Results
+
+- [ ] T01-T10 executed.
+- [ ] `data/bounce-results.csv` completed.
+- [ ] `data/events.log` captured.
+
+## Artifact 08 - Problems Encountered
+
+- [ ] Intentional safe fault recorded.
+- [ ] Unexpected issues recorded.
+
+## Artifact 09 - Root Cause & Resolution
+
+- [ ] Hypotheses tested.
+- [ ] Root cause identified.
+- [ ] Correction implemented.
+- [ ] Failed test repeated.
+
+## Artifact 10 - Lessons Learned
+
+- [ ] Electrical lesson.
+- [ ] Software lesson.
+- [ ] Debugging lesson.
+- [ ] Robotics lesson.
+
+---
+
+# ✅ 47. Definition of Done
+
+Week 3 is complete only when:
+
+```text
+[ ] GPIO21 identified
+[ ] GPIO4 identified
+[ ] Input wiring verified
+[ ] Pull-up behavior explained
+[ ] Active-LOW behavior explained
+[ ] Pushbutton wired
+[ ] Tilt switch wired
+[ ] button_poll.py completed
+[ ] Released state tested
+[ ] Pressed state tested
+[ ] button_wait.py completed
+[ ] Blocking behavior demonstrated
+[ ] button_events.py completed
+[ ] Callbacks demonstrated
+[ ] Raw bounce experiment completed
+[ ] bounce-results.csv completed
+[ ] Debounce enabled
+[ ] Raw vs debounced results compared
+[ ] tilt_status.py completed
+[ ] READY orientation empirically identified
+[ ] TILT orientation empirically identified
+[ ] Green READY indication verified
+[ ] Red TILT indication verified
+[ ] events.log captured
+[ ] Repeated transitions tested
+[ ] Safe shutdown verified
+[ ] Intentional safe fault introduced
+[ ] Fault diagnosed
+[ ] Fault corrected
+[ ] Failed test rerun
+[ ] Bench evidence captured
+[ ] Analysis completed
+[ ] Lessons learned completed
+[ ] Knowledge check completed
+[ ] README reviewed
+[ ] Git evidence committed
+[ ] Changes pushed
+```
+
+---
+
+# 🌿 48. Git Evidence
+
+Check:
+
+```bash
+git status
+```
+
+Review Week 3:
+
+```bash
+git diff -- 03-digital-input/
+```
+
+Stage:
+
+```bash
+git add 03-digital-input/
+```
+
+Review staged evidence:
+
+```bash
+git diff --cached
+```
+
+Commit:
+
+```bash
+git commit -m "feat(inputs): complete week 3 digital input lab"
+```
+
+Push:
+
+```bash
+git push
+```
+
+Verify:
+
+```bash
+git status
+```
+
+---
+
+## Evidence Commit
+
+```text
+[commit hash]
+```
+
+---
+
+# 📚 49. Sources
+
+## GPIO Zero Input Devices
+
+Used for:
+
+```text
+Button
+pull_up
+bounce_time
+is_pressed
+wait_for_press
+when_pressed
+when_released
+```
+
+```text
+https://gpiozero.readthedocs.io/en/latest/api_input.html
+```
+
+---
+
+## GPIO Zero FAQ
+
+Used for:
+
+```text
+Polling
+Blocking waits
+Callbacks
+Keeping callback-driven programs alive
+```
+
+```text
+https://gpiozero.readthedocs.io/en/latest/faq.html
+```
+
+---
+
+## Raspberry Pi Hardware Documentation
+
+Used for:
+
+```text
+GPIO logic
+3.3 V GPIO
+Pull-up / pull-down concepts
+GPIO safety
+```
+
+```text
+https://www.raspberrypi.com/documentation/
+```
+
+---
+
+# 🏁 50. Lab Completion
+
+**Final Status:**
+
+```text
+🟡 IN PROGRESS
+```
+
+**Completion Date:**
+
+```text
+Not yet completed
+```
+
+**Final Evidence Commit:**
+
+```text
+Not yet assigned
+```
+
+---
+
+# 🎫 Exit Ticket
+
+After completing Week 3, answer:
+
+## 1. What did I expect?
+
+> [Student answer]
+
+## 2. What actually happened?
+
+> [Student answer]
+
+## 3. Did I observe mechanical bounce?
+
+> [Student answer supported by `bounce-results.csv`]
+
+## 4. How did debouncing affect the result?
+
+> [Student answer supported by measurements]
+
+## 5. What was the most important failure or discrepancy?
+
+> [Student answer]
+
+## 6. How did I prove the repaired system worked?
+
+> [Student answer with Test ID and evidence]
+
+## 7. What principle will I carry into Week 4?
+
+> [Student answer]
