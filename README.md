@@ -1,3566 +1,1080 @@
-Robotics Engineering I-IV 
+# 🤖 Robotics Engineering I-IV
+
+> **From Electronics Fundamentals to Autonomous UAV Systems**
 
-Junior Developer Training Guide | Raspberry Pi + Python + Visual Studio Code 
+This repository is a 32-week, project-based robotics engineering curriculum designed to take a junior developer from basic electronics and Python-controlled hardware through sensors, embedded interfaces, control systems, PID, PX4 simulation, MAVSDK telemetry, and an autonomous UAV systems capstone.
 
-32 weeks | 4 courses x 8 weeks | 6-8 hours/week | Repository-first engineering portfolio 
+The program emphasizes both **software engineering** and **engineering documentation**.
 
-Instructor-ready companion to the supplied Lab Manual and Curriculum & Progress Tracker. This guide expands every week into a teach -> build -> test -> document -> reflect learning cycle for developers who are new to software engineering, electronics, and robotics. 
+You are not finished with a lab simply because the hardware works.
 
-How to Use This Guide 
+Every lab must demonstrate:
 
-Student: complete the pre-lab reading, prediction, build, test matrix, repo artifacts, knowledge check, and evidence commit each week. 
+1. What you designed
+2. What you predicted
+3. What you built
+4. What you measured
+5. How you tested it
+6. What failed
+7. How you diagnosed it
+8. How you improved it
 
-Instructor: teach the concepts in the listed order, conduct a wiring/safety gate before power-on, review the Git evidence, and use the exit ticket before advancing. 
+---
 
-Portfolio rule: every weekly folder must prove what was designed, what was built, how it was tested, what failed, how it was fixed, and what was learned. 
+# 📚 Program Overview
 
-Safety rule: power off before rewiring; verify voltage rails before connecting GPIO; never use a GPIO pin as a motor power source; keep all Course I-IV motor bench work propeller-free. 
+| Course | Weeks | Focus |
+|---|---:|---|
+| Course I | 1-8 | Electronics & Physical Computing Foundations |
+| Course II | 9-16 | Sensors, Data & Embedded Interfaces |
+| Course III | 17-24 | Robotics & Control Engineering |
+| Course IV | 25-32 | UAV Systems Engineering & Capstone |
 
-Program Learning Outcomes 
+**Recommended pace:** 6-8 hours per week
 
-Build and diagnose DC electronic circuits safely. 
+**Target program duration:** 32 weeks
 
-Write, run, debug, test, and document Python robotics software. 
+**Primary development environment:**
 
-Use Git and GitHub as engineering evidence, not merely file storage. 
+- Raspberry Pi
+- Raspberry Pi OS
+- Python 3
+- GPIO Zero
+- Visual Studio Code
+- VS Code Remote - SSH
+- Git
+- GitHub
+- PX4
+- Gazebo
+- QGroundControl
+- MAVSDK
 
-Work with GPIO, I2C, SPI, ADCs, sensors, servos, PWM, IMUs, filtering, and feedback control. 
+---
 
-Develop, tune, and analyze closed-loop and PID systems. 
+# 🎯 Program Learning Outcomes
 
-Use PX4 Software-in-the-Loop, Gazebo, QGroundControl, and MAVSDK for safe UAV software development. 
+By the end of the program, you should be able to:
 
-Produce a capstone repository that can be reproduced and reviewed by another junior developer. 
+- Build and diagnose basic electronic circuits.
+- Work safely with Raspberry Pi GPIO.
+- Develop Python applications that interact with physical hardware.
+- Work with digital inputs and outputs.
+- Control LEDs, buzzers, motors, and servos.
+- Use PWM for output control.
+- Communicate with devices using I2C and SPI.
+- Acquire analog measurements with an ADC.
+- Collect and log sensor telemetry.
+- Filter noisy sensor measurements.
+- Use accelerometers and gyroscopes.
+- Calibrate sensors.
+- Implement basic sensor fusion.
+- Explain closed-loop feedback.
+- Implement and tune a PID controller.
+- Build a one-axis stabilization system.
+- Use Git and GitHub for engineering traceability.
+- Build software using professional repository practices.
+- Run PX4 Software-in-the-Loop simulations.
+- Interact with simulated vehicles using MAVSDK.
+- Design and verify a robotics system using acceptance tests.
 
-1. Developer Workstation & Raspberry Pi Setup 
+---
 
-1.1 Recommended Architecture 
+# 🧭 The 8-Step Engineering Method
 
-Use Visual Studio Code on the developer workstation and connect to the Raspberry Pi over SSH. Code and hardware-facing execution live on the Pi, while VS Code provides the editor, terminal, source control, IntelliSense, and debugging experience. 
+Every lab in this repository follows the same engineering process.
 
-Step 
+## 1. DESIGN
 
-Action 
+Before wiring or coding:
 
-Done 
+- Read the lab requirements.
+- Identify inputs and outputs.
+- Identify required components.
+- Create the schematic.
+- Determine GPIO assignments.
+- Determine power requirements.
+- Identify safety limits.
 
-1 
+### Deliverables
 
-Prepare Raspberry Pi OS - Apply OS updates, create the student account, set a unique hostname, connect to the lab network, and enable SSH. 
+- Schematic
+- Wiring/pin table
+- Component list
 
-[ ] 
+---
 
-2 
+## 2. PREDICT
 
-Install local tools - Install Visual Studio Code, Git, and an OpenSSH-compatible SSH client on the developer workstation. 
+Determine what should happen **before running the experiment**.
 
-[ ] 
+Examples:
 
-3 
+- Expected voltage
+- Expected LED current
+- Expected sensor value
+- Expected servo angle
+- Expected state transition
+- Expected controller response
 
-Install VS Code extensions - Install Remote - SSH and Python. Connect to the Pi, then install compatible extensions in the remote context when prompted. 
+Write calculations when applicable.
 
-[ ] 
+Example:
 
-4 
+```text
+V = I × R
 
-Create the repository - Create robotics-engineering, initialize Git, add the standard folders/files, and make the first commit. 
+I = V / R
+```
 
-[ ] 
+Do not change the predicted value after seeing the measurement.
 
-5 
+The difference between prediction and observation is part of the experiment.
 
-Create Python environment - Use an environment that can access the Raspberry Pi system GPIO packages; install only project-specific dependencies that the lab actually needs. 
+---
 
-[ ] 
+## 3. BUILD
 
-6 
+Construct the circuit or software system.
 
-Verify hardware runtime - Run a hardware-free Python smoke test, then a single-LED smoke test after instructor wiring review. 
+For physical labs:
 
-[ ] 
+1. Disconnect power.
+2. Build the circuit.
+3. Compare wiring with the schematic.
+4. Verify component orientation.
+5. Verify the ground path.
+6. Verify supply voltage.
+7. Have the circuit inspected if required.
+8. Apply power.
 
-# On Raspberry Pi 
-sudo apt update 
-sudo apt full-upgrade -y 
-sudo apt install -y git python3-venv python3-gpiozero 
- 
-# Project 
-mkdir -p ~/projects && cd ~/projects 
-git clone <YOUR-REPOSITORY-URL> robotics-engineering 
-cd robotics-engineering 
-python3 -m venv .venv --system-site-packages 
-source .venv/bin/activate 
-python --version 
-git --version 
+For software-only labs:
 
-KNOWLEDGE CHECK: Why is Remote - SSH preferable to editing a copy locally and manually transferring files? 
+1. Create the required folder.
+2. Create the Python environment.
+3. Create the source files.
+4. Implement the smallest functional version.
+5. Run a smoke test.
 
-Answer / coaching note: It keeps editing, execution, terminal commands, and compatible extensions in the same remote environment where the Raspberry Pi hardware and project files live, reducing environment drift. 
+---
 
-1.2 VS Code Daily Workflow 
+## 4. MEASURE
 
-Connect: Command Palette -> Remote-SSH: Connect to Host -> select the Pi. 
+Collect actual data.
 
-Open: ~/projects/robotics-engineering. Verify the lower-left remote indicator before running hardware code. 
+Depending on the experiment, measure:
 
-Interpreter: select .venv/bin/python when using the project virtual environment. 
+- Voltage
+- Current
+- Resistance
+- ADC values
+- Temperature
+- Sensor values
+- PWM duty cycle
+- Servo position
+- Loop timing
+- Control error
+- State transitions
+- Simulator telemetry
 
-Terminal: verify pwd, python --version, and git status before each lab. 
+Never write:
 
-Run: use the integrated terminal first. Add debugger launch configurations only after the script works normally. 
+```text
+It worked.
+```
 
-Commit: commit evidence after a meaningful verified milestone, not after every keystroke. 
+when you can write:
 
-git status 
-git add 02-gpio/ 
-git commit -m "feat(gpio): complete two-led status lab" 
-git log --oneline -5 
+```text
+Expected voltage: 3.30 V
+Measured voltage: 3.27 V
+Difference: -0.03 V
+```
 
-2. Repository Engineering Standard 
+---
 
-The supplied curriculum requires 10 artifacts per weekly lab. Use the structure below so every submission is reviewable and reproducible. 
+## 5. TEST
 
-robotics-engineering/ 
-├── README.md 
-├── .gitignore 
-├── requirements.txt 
-├── docs/ 
-│   ├── safety.md 
-│   └── pin-conventions.md 
-├── 01-electronics/ 
-│   ├── README.md 
-│   ├── src/ 
-│   ├── tests/ 
-│   ├── diagrams/ 
-│   ├── media/ 
-│   └── data/ 
-├── ... 
-└── capstone/ 
+Execute a documented test procedure.
 
-Artifact 
+At minimum, consider:
 
-What the student creates 
+- Normal operation
+- Boundary conditions
+- Safe failure condition
+- Recovery behavior
 
-Acceptance evidence 
+Record:
 
-README.md 
+```text
+Expected Result
+Actual Result
+PASS / FAIL
+Evidence
+```
 
-Objective, theory, setup, run instructions, analysis, conclusion 
+---
 
-Another developer can reproduce the work 
+## 6. DIAGNOSE
 
-Schematic 
+When something fails, do not immediately rebuild everything.
 
-Electrical or system diagram with labels 
+Reduce the problem to the smallest failing subsystem.
 
-Pins/power/signals match the physical build 
+Example:
 
-Pin map 
+```text
+Servo not moving
+    ↓
+Is Python running?
+    ↓
+Is GPIO changing?
+    ↓
+Is signal reaching servo?
+    ↓
+Does servo have 5 V power?
+    ↓
+Is common ground connected?
+```
 
-BCM + physical pin/source/destination table 
+Document the investigation.
 
-Matches both code and schematic 
+Failures are part of the engineering evidence.
 
-Source code 
+---
 
-Readable Python modules/scripts 
+## 7. DOCUMENT
 
-Runs without unhandled exceptions in nominal test 
+Update the lab repository with:
 
-Bench media 
+- Code
+- Diagrams
+- Measurements
+- Test procedures
+- Test results
+- Photos
+- Problems
+- Root cause
+- Resolution
+- Lessons learned
 
-Photo/video of actual setup 
+Then commit the lab evidence.
 
-Wiring and key outputs are visible 
+---
 
-Test procedure 
+## 8. IMPROVE
 
-Numbered reproduction steps 
+Make at least one improvement when practical.
 
-Independent tester can follow it 
+Examples:
 
-Test results 
+- Refactor duplicated Python code.
+- Improve variable names.
+- Add input validation.
+- Add a test.
+- Improve wiring.
+- Reduce sensor noise.
+- Add error handling.
+- Improve logging.
+- Improve documentation.
 
-Expected vs actual plus measurements/logs 
+Then rerun the affected tests.
 
-Quantitative evidence retained 
+---
 
-Problems 
+# 💻 Development Environment
 
-Observed failures and symptoms 
+The recommended workflow uses **Visual Studio Code on the developer computer** connected to the Raspberry Pi through **Remote - SSH**.
 
-Specific, not vague 
+The Raspberry Pi is the development target.
 
-Resolution 
+Code that interacts with GPIO should execute on the Raspberry Pi.
 
-Root cause, change, retest 
+---
 
-Fix is linked to evidence 
+# 🛠 Initial Raspberry Pi Setup
 
-Lessons learned 
+Update packages:
 
-Engineering reflection and next improvement 
+```bash
+sudo apt update
+sudo apt full-upgrade -y
+```
 
-Connects theory to observed behavior 
+Install the core development tools:
 
-2.1 Weekly README Template 
+```bash
+sudo apt install -y \
+    git \
+    python3 \
+    python3-venv \
+    python3-gpiozero
+```
 
-# Week NN - Lab Title 
-## Objective 
-## Safety Gate 
-## Theory 
-## Schematic 
-## BOM 
-## Wiring / Pin Map 
-## Calculations / Predictions 
-## Build Procedure 
-## How to Run 
-## Test Procedure 
-## Expected Results 
-## Actual Results 
-## Analysis / Error & Tolerance 
-## Problems Encountered 
-## Root Cause & Resolution 
-## Lessons Learned 
-## Evidence / Commit 
-## Sources 
+Verify:
 
-2.2 Definition of Done 
+```bash
+python3 --version
+git --version
+```
 
-Code runs from documented commands. 
+---
 
-Hardware wiring matches the pin map and schematic. 
+# 🖥 Visual Studio Code Setup
 
-Safety checks are recorded before power-on. 
+Install on the development computer:
 
-Expected and actual results are both present. 
+- Visual Studio Code
+- Remote - SSH extension
+- Python extension
+- Git support
 
-At least one negative/edge case is tested where safe. 
+Connect to the Raspberry Pi:
 
-Failures are documented rather than hidden. 
+```text
+Ctrl+Shift+P
+```
 
-README contains reproduction instructions. 
+Select:
 
-Git working tree is clean after the evidence commit. 
+```text
+Remote-SSH: Connect to Host
+```
 
-Week 1: Electronics Laboratory Fundamentals 
+Connect to the Raspberry Pi.
 
-Course I | Repo: 01-electronics/ | Target: 7 hours 
+Open the repository:
 
-Explain V=IR and P=VI, distinguish series/parallel paths, map breadboard connectivity. 
+```text
+~/Repo/robotics_engineering/robotics-engineering
+```
 
-Concepts to Teach 
+The repository root should be the folder opened in VS Code.
 
-Voltage, current, resistance, power, ground, breadboard topology 
+---
 
-Lab Mission 
+# 🐍 Python Virtual Environment
 
-Continuity map; 3.3 V LED circuit; measurements and fault diagnosis 
+From the repository root:
 
-Build Materials 
+```bash
+cd ~/Repo/robotics_engineering/robotics-engineering
+```
 
-Multimeter, breadboard, 3.3 V supply, LED, 220 ohm resistor 
+Create the environment:
 
-Instructor Demonstration + Student How-To 
+```bash
+python3 -m venv .venv --system-site-packages
+```
 
-Phase 
+Activate it:
 
-Student action 
+```bash
+source .venv/bin/activate
+```
 
-Evidence 
+Verify:
 
-1 Design 
+```bash
+which python
+python --version
+```
 
-Create/update schematic, pin map, interfaces, and safety boundary. 
+The terminal prompt should normally show:
 
-diagram + pin table 
+```text
+(.venv)
+```
 
-2 Predict 
+while the environment is active.
 
-Write expected outputs, calculations, signs, or states before building. 
+---
 
-prediction section 
+# 📁 Repository Structure
 
-3 Build 
+The final repository should evolve toward this structure:
 
-Predict LED current, then compare calculated and measured values. 
+```text
+robotics-engineering/
+│
+├── README.md
+├── .gitignore
+├── requirements.txt
+│
+├── docs/
+│   ├── safety.md
+│   ├── pin-conventions.md
+│   └── troubleshooting.md
+│
+├── 01-electronics/
+├── 02-gpio/
+├── 03-digital-input/
+├── 04-transistors/
+├── 05-dc-motor/
+├── 06-pwm/
+├── 07-servo/
+├── 08-state-machine/
+│
+├── 09-shift-register/
+├── 10-i2c-lcd/
+├── 11-analog/
+├── 12-mcp3008/
+├── 13-servo-controller/
+├── 14-sensors/
+├── 15-filtering/
+├── 16-telemetry-console/
+│
+├── 17-coordinate-systems/
+├── 18-imu/
+├── 19-calibration/
+├── 20-sensor-fusion/
+├── 21-controls/
+├── 22-pid/
+├── 23-stabilizer/
+├── 24-self-leveling-platform/
+│
+├── 25-quadcopter-architecture/
+├── 26-flight-controller-architecture/
+├── 27-px4-sitl/
+├── 28-failsafe-testing/
+├── 29-mavsdk/
+├── 30-uav-power/
+├── 31-uav-design/
+│
+└── capstone/
+```
 
-bench/build evidence 
+> **Important:** If existing curriculum folder names already differ from this example, preserve the existing repository names rather than renaming completed work merely to match this diagram.
 
-4 Measure 
+---
 
-Capture relevant voltages, raw values, timing, state, or simulator data. 
+# 📦 Standard Lab Folder Structure
 
-data/log file 
+Each lab should normally contain:
 
-5 Test 
+```text
+NN-lab-name/
+│
+├── README.md
+│
+├── src/
+│   └── main.py
+│
+├── tests/
+│
+├── diagrams/
+│
+├── data/
+│
+└── media/
+```
 
-Execute nominal test, safe edge case, and recovery test. 
+Some labs will not need every directory.
 
-test matrix 
+For example, Week 1 does not require Python source code.
 
-6 Diagnose 
+Create directories only when they serve the lab.
 
-If observed != expected, reduce to the smallest failing subsystem. 
+---
 
-problem/root-cause note 
+# ✅ The 10 Required Engineering Artifacts
 
-7 Document 
+Every completed lab must contain or reference the following artifacts.
 
-README lab report, continuity map, schematic, BOM, measurement table, fault diagnosis. 
+---
 
-README + artifacts 
+# Artifact 01: Lab README
 
-8 Improve 
+## Purpose
 
-Make one evidence-based improvement and rerun the affected test. 
+The lab README is the primary engineering report.
 
-before/after result 
+Someone who did not participate in the experiment should be able to understand:
 
-Safety / Stop Conditions 
+- What the lab tested
+- How the system was built
+- How to reproduce it
+- What happened
+- What was learned
 
-With power off, continuity-test the breadboard; verify 3.3 V supply with meter before LED connection. 
+## File
 
-Suggested Source Files 
+```text
+README.md
+```
 
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log 
+## Create It
 
-Knowledge Check & Exit Ticket 
+From the lab folder:
 
-KNOWLEDGE CHECK: Why does a series resistor protect an LED? 
+```bash
+touch README.md
+```
 
-Answer / coaching note: It limits current; the resistor drops the remaining voltage according to Ohm’s law. 
+Open the file in VS Code.
 
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
+Use this template:
 
-Week 2: Raspberry Pi GPIO 
+```markdown
+# Week NN - Lab Name
 
-Course I | Repo: 02-gpio/ | Target: 7 hours 
+## Objective
 
-Map BCM to physical pins and create digital outputs with gpiozero. 
+Describe what the experiment is intended to demonstrate.
 
-Concepts to Teach 
+## Safety Gate
 
-BCM vs physical pins 
+List the safety checks required before power-on.
 
-digital HIGH/LOW 
+## Theory
 
-gpiozero 
+Explain the engineering concepts being tested.
 
-Lab Mission 
+## Schematic
 
-Python LED; blink patterns; two-LED READY/ALERT system 
+![Circuit schematic](diagrams/schematic.png)
 
-Build Materials 
+## Component List
 
-Raspberry Pi, LEDs, 220-330 ohm resistors 
+| Component | Quantity | Value / Part | Purpose |
+|---|---:|---|---|
+| Example | 1 | Example | Example |
 
-Instructor Demonstration + Student How-To 
+## Wiring / Pin Map
 
-Phase 
+| Source | Pin | Destination | Purpose |
+|---|---|---|---|
+| Example | Example | Example | Example |
 
-Student action 
+## Calculations / Predictions
 
-Evidence 
+Show expected values before running the experiment.
 
-1 Design 
+## Build Procedure
 
-Create/update schematic, pin map, interfaces, and safety boundary. 
+1. Step one
+2. Step two
+3. Step three
 
-diagram + pin table 
+## How to Run
 
-2 Predict 
+Explain exactly how the software or experiment is started.
 
-Write expected outputs, calculations, signs, or states before building. 
+## Test Procedure
 
-prediction section 
+Describe how functionality is verified.
 
-3 Build 
+## Expected Results
 
-Build one LED first, then refactor to two status outputs and named functions. 
+Record predicted results.
 
-bench/build evidence 
+## Actual Results
 
-4 Measure 
+Record measured results.
 
-Capture relevant voltages, raw values, timing, state, or simulator data. 
+## Analysis
 
-data/log file 
+Compare expected and actual behavior.
 
-5 Test 
+## Problems Encountered
 
-Execute nominal test, safe edge case, and recovery test. 
+Document problems.
 
-test matrix 
+## Root Cause & Resolution
 
-6 Diagnose 
+Explain the diagnostic process and solution.
 
-If observed != expected, reduce to the smallest failing subsystem. 
+## Lessons Learned
 
-problem/root-cause note 
+Explain the engineering lessons from the lab.
 
-7 Document 
+## Evidence
 
-src/led_smoke.py, src/status.py, pin map, tests, screenshots/log. 
+Include:
 
-README + artifacts 
+- photographs
+- data files
+- terminal output
+- test results
+- Git commit
 
-8 Improve 
+## Sources
 
-Make one evidence-based improvement and rerun the affected test. 
+List documentation and datasheets used.
+```
 
-before/after result 
+## Acceptance Criteria
 
-Safety / Stop Conditions 
+The README is complete when another developer can reproduce the lab without asking the original developer how it was built.
 
-Power down before rewiring; verify resistor and ground path before running. 
+---
 
-Suggested Source Files 
+# Artifact 02: Circuit or System Schematic
 
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
+## Purpose
 
-Knowledge Check & Exit Ticket 
+The schematic describes the electrical or logical architecture.
 
-KNOWLEDGE CHECK: What does LED(25) identify? 
+For an electronics lab, show:
 
-Answer / coaching note: BCM GPIO 25, not physical header pin 25. 
+- Power
+- Ground
+- Components
+- Component values
+- GPIO pins
+- Signals
+- Connections
 
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
+For software/system labs, create a block or architecture diagram instead.
 
-Week 3: Digital Inputs 
+## Directory
 
-Course I | Repo: 03-digital-input/ | Target: 7 hours 
+```text
+diagrams/
+```
 
-Explain why an un-biased input is unstable and apply internal pull-ups/debounce. 
+Create it:
 
-Concepts to Teach 
+```bash
+mkdir -p diagrams
+```
 
-Floating inputs 
+## Recommended File Names
 
-pull-ups/pull-downs 
+```text
+diagrams/schematic.png
+diagrams/wiring-diagram.png
+diagrams/system-architecture.png
+diagrams/state-machine.png
+diagrams/control-loop.png
+```
 
-NO/NC 
+## Creation Process
 
-bounce 
+1. Read the component datasheets.
+2. Identify power requirements.
+3. Identify ground.
+4. Identify signal connections.
+5. Label every GPIO.
+6. Include resistor/component values.
+7. Show signal direction when helpful.
+8. Export the diagram.
+9. Save it under `diagrams/`.
+10. Embed it in the README.
 
-debouncing 
+Example:
 
-Lab Mission 
+```markdown
+![GPIO LED circuit](diagrams/gpio-led-schematic.png)
+```
 
-Button + tilt input; raw bounce comparison; timestamped READY/TILT log 
+## Recommended Tools
 
-Build Materials 
+Use an appropriate tool such as:
 
-Button, tilt switch, LEDs 
+- KiCad
+- Fritzing
+- diagrams.net / draw.io
+- Mermaid for software/system diagrams
 
-Instructor Demonstration + Student How-To 
+## Acceptance Criteria
 
-Phase 
+The schematic and the physical circuit must agree.
 
-Student action 
+If the schematic says:
 
-Evidence 
+```text
+GPIO25
+```
 
-1 Design 
+but the circuit uses:
 
-Create/update schematic, pin map, interfaces, and safety boundary. 
+```text
+GPIO17
+```
 
-diagram + pin table 
+the artifact fails review until one is corrected.
 
-2 Predict 
+---
 
-Write expected outputs, calculations, signs, or states before building. 
+# Artifact 03: Wiring and Pin-Mapping Table
 
-prediction section 
+## Purpose
 
-3 Build 
+The pin table connects the schematic, software, and physical build.
 
-Record raw transition counts, add debounce, compare evidence. 
+Create the table inside the lab README.
 
-bench/build evidence 
+Example:
 
-4 Measure 
+```markdown
+| Device | BCM GPIO | Physical Pin | Direction | Connection | Notes |
+|---|---:|---:|---|---|---|
+| Red LED | GPIO25 | 22 | Output | LED anode | Series resistor |
+| Green LED | GPIO17 | 11 | Output | LED anode | Series resistor |
+| Ground | GND | 6 | Ground | Breadboard ground rail | Common ground |
+```
 
-Capture relevant voltages, raw values, timing, state, or simulator data. 
+For buses:
 
-data/log file 
+```markdown
+| Signal | Raspberry Pi GPIO | Physical Pin | Device |
+|---|---|---:|---|
+| SDA | GPIO2 | 3 | I2C device |
+| SCL | GPIO3 | 5 | I2C device |
+```
 
-5 Test 
+## Process
 
-Execute nominal test, safe edge case, and recovery test. 
+Before wiring:
 
-test matrix 
+1. Determine each signal.
+2. Find the correct Raspberry Pi GPIO.
+3. Record both BCM and physical pin number where applicable.
+4. Record signal direction.
+5. Record the destination.
+6. Verify voltage compatibility.
+7. Compare the completed table against the schematic.
 
-6 Diagnose 
+## Acceptance Criteria
 
-If observed != expected, reduce to the smallest failing subsystem. 
+Three things must agree:
 
-problem/root-cause note 
+```text
+Python code
+    =
+Pin table
+    =
+Physical wiring
+```
 
-7 Document 
+---
 
-src/input_probe.py, src/tilt_status.py, events.log, comparison table. 
+# Artifact 04: Python Source Code
 
-README + artifacts 
+## Purpose
 
-8 Improve 
+The `src/` directory contains the software implementation.
 
-Make one evidence-based improvement and rerun the affected test. 
+Create it:
 
-before/after result 
+```bash
+mkdir -p src
+```
 
-Safety / Stop Conditions 
+Create the initial file:
 
-Inputs connect to valid 3.3 V logic/GND only; no 5 V on GPIO. 
+```bash
+touch src/main.py
+```
 
-Suggested Source Files 
+Example structure:
 
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
+```text
+src/
+├── main.py
+├── sensors.py
+├── controller.py
+├── display.py
+└── logger.py
+```
 
-Knowledge Check & Exit Ticket 
+Do not create multiple modules merely to make the repository appear complicated.
 
-KNOWLEDGE CHECK: Why can one physical press create multiple events? 
+Split code when components have clear responsibilities.
 
-Answer / coaching note: Mechanical contacts can bounce, causing multiple electrical transitions until they settle. 
+## Basic Python Standard
 
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
+Prefer:
 
-Week 4: Transistors 
+```python
+def read_sensor():
+    pass
 
-Course I | Repo: 04-transistors/ | Target: 7 hours 
 
-Explain why the GPIO controls the transistor rather than powering the load. 
+def update_display(value):
+    pass
 
-Concepts to Teach 
 
-BJT base/collector/emitter 
+def main():
+    value = read_sensor()
+    update_display(value)
 
-low-side switching 
 
-saturation 
+if __name__ == "__main__":
+    main()
+```
 
-Lab Mission 
+over putting the entire application at module scope.
 
-PN2222A low-side LED switch controlled by GPIO18 
+## Naming
 
-Build Materials 
+Prefer:
 
-PN2222A, 1k resistor, LED, 220 ohm resistor 
+```python
+temperature_c
+servo_angle
+alarm_active
+target_angle
+```
 
-Instructor Demonstration + Student How-To 
+instead of:
 
-Phase 
+```python
+x
+a
+thing
+data2
+```
 
-Student action 
+unless short names have a clear mathematical meaning.
 
-Evidence 
+## Run the Application
 
-1 Design 
+From the lab directory:
 
-Create/update schematic, pin map, interfaces, and safety boundary. 
+```bash
+python src/main.py
+```
 
-diagram + pin table 
+Document the exact command in `README.md`.
 
-2 Predict 
+## Acceptance Criteria
 
-Write expected outputs, calculations, signs, or states before building. 
+The source code should:
 
-prediction section 
+- Be readable
+- Use meaningful names
+- Avoid unnecessary duplication
+- Separate major responsibilities
+- Handle expected errors
+- Avoid unexplained magic numbers
+- Run using the documented command
+- Avoid unhandled exceptions during nominal operation
 
-3 Build 
+---
 
-Identify the actual part pinout from its datasheet, build, measure VBE/VCE, compare. 
+# Artifact 05: Bench Photo or Demonstration Media
 
-bench/build evidence 
+## Purpose
 
-4 Measure 
+Media provides evidence that the physical system was actually assembled and tested.
 
-Capture relevant voltages, raw values, timing, state, or simulator data. 
+Create:
 
-data/log file 
+```bash
+mkdir -p media
+```
 
-5 Test 
+Suggested names:
 
-Execute nominal test, safe edge case, and recovery test. 
+```text
+media/bench-overview.jpg
+media/wiring-closeup.jpg
+media/test-result.jpg
+media/demo.mp4
+```
 
-test matrix 
+## Photograph Checklist
 
-6 Diagnose 
+A useful photograph should show:
 
-If observed != expected, reduce to the smallest failing subsystem. 
+- Raspberry Pi
+- Breadboard
+- Relevant components
+- Wiring
+- Power source
+- Observable output
 
-problem/root-cause note 
+Avoid photographs where the important wiring cannot be seen.
 
-7 Document 
+## Add to README
 
-Schematic, measured VBE/VCE table, src/bjt_switch.py, diagnosis notes. 
+```markdown
+## Bench Setup
 
-README + artifacts 
+![Bench setup](media/bench-overview.jpg)
+```
 
-8 Improve 
+## Acceptance Criteria
 
-Make one evidence-based improvement and rerun the affected test. 
+Another developer should be able to compare the photograph against the wiring table and schematic.
 
-before/after result 
+---
 
-Safety / Stop Conditions 
+# Artifact 06: Test Procedure
 
-Part orientation must be verified from the manufacturer datasheet for the exact package before power-on. 
+## Purpose
 
-Suggested Source Files 
+The test procedure tells another engineer exactly how to reproduce the verification.
 
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
+Create:
 
-Knowledge Check & Exit Ticket 
+```text
+tests/test-procedure.md
+```
 
-KNOWLEDGE CHECK: What is the transistor doing in this lab? 
+Create the directory and file:
 
-Answer / coaching note: Acting as an electronically controlled switch so the GPIO controls a load path. 
+```bash
+mkdir -p tests
+touch tests/test-procedure.md
+```
 
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
+Template:
 
-Week 5: Inductive Loads 
+```markdown
+# Test Procedure
 
-Course I | Repo: 05-dc-motor/ | Target: 7 hours 
+## Preconditions
 
-Explain flyback protection and separate load power. 
+- Wiring inspected
+- Correct supply voltage verified
+- Required software installed
+- Virtual environment active
 
-Concepts to Teach 
+## Test T01 - Power-On State
 
-Inductance 
+### Steps
 
-back EMF 
+1. Disconnect actuator power.
+2. Verify wiring.
+3. Apply system power.
+4. Start the application.
+5. Observe initial state.
 
-flyback protection 
+### Expected Result
 
-common ground 
+System enters the documented safe/default state.
 
-Lab Mission 
+### Actual Result
 
-Protected DC motor low-side driver, no propeller/fan 
+Record observation.
 
-Build Materials 
+### Result
 
-DC motor, driver transistor, flyback diode, external supply 
+PASS / FAIL
 
-Instructor Demonstration + Student How-To 
+### Evidence
 
-Phase 
+Reference photograph, log, measurement, or data file.
+```
 
-Student action 
+## Acceptance Criteria
 
-Evidence 
+A different developer can execute the test without needing additional instructions.
 
-1 Design 
+---
 
-Create/update schematic, pin map, interfaces, and safety boundary. 
+# Artifact 07: Test Results and Data
 
-diagram + pin table 
+## Purpose
 
-2 Predict 
+Test results provide quantitative evidence.
 
-Write expected outputs, calculations, signs, or states before building. 
+Create:
 
-prediction section 
+```bash
+mkdir -p data
+```
 
-3 Build 
+Possible files:
 
-Instructor inspection -> common ground check -> diode orientation check -> controlled on/off test. 
+```text
+data/measurements.csv
+data/telemetry.csv
+data/pid-log.csv
+data/test-results.csv
+```
 
-bench/build evidence 
+Example:
 
-4 Measure 
+```csv
+test_id,expected,actual,result
+T01,3.30,3.28,PASS
+T02,LED ON,LED ON,PASS
+T03,LED OFF,LED OFF,PASS
+```
 
-Capture relevant voltages, raw values, timing, state, or simulator data. 
+For measurements, always include units in either:
 
-data/log file 
+- column names,
+- metadata,
+- or README documentation.
 
-5 Test 
+Better:
 
-Execute nominal test, safe edge case, and recovery test. 
+```csv
+sample,time_s,voltage_v
+1,0.0,3.28
+2,1.0,3.27
+3,2.0,3.28
+```
 
-test matrix 
+than:
 
-6 Diagnose 
+```csv
+1,0,3.28
+2,1,3.27
+```
 
-If observed != expected, reduce to the smallest failing subsystem. 
+## Acceptance Criteria
 
-problem/root-cause note 
+The recorded data should support the conclusion made in the README.
 
-7 Document 
+---
 
-Schematic, power-path explanation, motor test log, no-prop safety photo. 
+# Artifact 08: Problems Encountered
 
-README + artifacts 
+## Purpose
 
-8 Improve 
+Engineering documentation includes failures.
 
-Make one evidence-based improvement and rerun the affected test. 
+Add this section to `README.md`:
 
-before/after result 
+```markdown
+## Problems Encountered
 
-Safety / Stop Conditions 
+### Problem 1 - LED Did Not Illuminate
 
-Keep rotating attachments off; use a suitable driver for the measured motor current. Do not assume PN2222A is adequate for every motor. 
+**Observed behavior**
 
-Suggested Source Files 
+The application executed without an exception, but the LED remained off.
 
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
+**Expected behavior**
 
-Knowledge Check & Exit Ticket 
+The LED should illuminate when GPIO25 is HIGH.
 
-KNOWLEDGE CHECK: Why place a flyback element across an inductive load? 
+**Evidence**
 
-Answer / coaching note: To provide a safe path for inductive energy when current is interrupted, protecting the switching circuit. 
+Measured voltage at the GPIO output:
 
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
+```text
+3.29 V
+```
 
-Week 6: PWM 
+The output was therefore present even though the LED remained off.
+```
 
-Course I | Repo: 06-pwm/ | Target: 7 hours 
+Do not write:
 
-Relate duty cycle to commanded output and separate PWM frequency from duty cycle. 
+```text
+The circuit didn't work.
+```
 
-Concepts to Teach 
+Describe the actual symptom.
 
-Frequency 
+## Acceptance Criteria
 
-duty cycle 
+Each problem should identify:
 
-average power 
+- observed behavior
+- expected behavior
+- relevant evidence
 
-PWM outputs 
+---
 
-Lab Mission 
+# Artifact 09: Root Cause and Resolution
 
-LED dimming; protected motor speed experiment; buzzer tone experiment 
+## Purpose
 
-Build Materials 
-
-LED, protected motor circuit, passive buzzer 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Test 25/50/75/100% commands and record observations/measurements. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-src/pwm_led.py, src/pwm_motor.py, data/pwm_results.csv, plots/notes. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Reuse the protected motor stage; stop if driver/motor/supply overheats or resets occur. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What changes when duty cycle rises at fixed PWM frequency? 
-
-Answer / coaching note: The fraction of each cycle spent in the active state increases. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 7: Servo Systems 
-
-Course I | Repo: 07-servo/ | Target: 7 hours 
-
-Explain command angle, calibration, endpoint clamping, and common ground. 
-
-Concepts to Teach 
-
-Positional servo control 
-
-pulse timing 
-
-calibration 
-
-Lab Mission 
-
-Servo + mechanical pointer/gauge 
-
-Build Materials 
-
-Micro servo, external 5 V supply, cardboard gauge 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Start near center; expand endpoints gradually; stop before mechanical binding. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-src/servo_calibrate.py, calibration table, gauge photo, safe limits. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-External servo power with shared ground; never force or hold a binding endpoint. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why calibrate endpoints instead of assuming -90/+90 is safe? 
-
-Answer / coaching note: Individual servos and linkages differ; excessive pulses can cause binding, high current, and damage. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 8: Robotic Status Controller 
-
-Course I | Repo: 08-state-machine/ | Target: 7 hours 
-
-Model explicit states/events/transitions and integrate input/output devices safely. 
-
-Concepts to Teach 
-
-Finite state machines 
-
-callbacks 
-
-error handling 
-
-integration 
-
-Lab Mission 
-
-BOOT -> READY -> MOVEMENT -> ALERT -> RESET controller 
-
-Build Materials 
-
-Course I components 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Test each transition, invalid/repeated inputs, reset recovery, and power-on state. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-state diagram, src/controller.py, transition test matrix, demonstration evidence. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-System starts in a benign state; actuator output is bounded. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why is an explicit state machine helpful? 
-
-Answer / coaching note: It makes allowed states and transitions visible, testable, and easier to reason about than scattered conditionals. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 9: 74HC595 Shift Register 
-
-Course II | Repo: 09-shift-register/ | Target: 7 hours 
-
-Explain shift register stages and why latch separates shifting from visible output. 
-
-Concepts to Teach 
-
-Serial vs parallel 
-
-DATA/CLOCK/LATCH 
-
-bit order 
-
-Lab Mission 
-
-8-LED binary and scanner patterns 
-
-Build Materials 
-
-74HC595, LEDs, resistors 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Wire power/control pins, test one bit, then pattern and byte output. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-pinout diagram, src/shift_register.py, pattern tests, logic notes. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Verify IC orientation and supply; resistor-limit every LED. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What is the latch for? 
-
-Answer / coaching note: It transfers the stored shifted data to output pins together rather than displaying every intermediate shift. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 10: I2C & 1602 LCD 
-
-Course II | Repo: 10-i2c-lcd/ | Target: 7 hours 
-
-Explain open-drain bus behavior, address discovery, and voltage compatibility. 
-
-Concepts to Teach 
-
-SDA/SCL 
-
-addressing 
-
-pull-ups 
-
-3.3/5 V boundaries 
-
-Lab Mission 
-
-Bus scan + two-screen LCD status display 
-
-Build Materials 
-
-1602 I2C LCD, level shifting if electrical measurement requires it 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Measure bus idle voltage before Pi connection; enable I2C; scan; then display text. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-bus scan evidence, voltage measurements, src/lcd_status.py, wiring diagram. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Do not connect a 5 V-pulled I2C bus directly to Pi GPIO; verify electrically. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why scan the bus instead of hard-coding an assumed address first? 
-
-Answer / coaching note: A scan confirms that a device is responding and reveals its actual address on that bus. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 11: Analog Electronics 
-
-Course II | Repo: 11-analog/ | Target: 7 hours 
-
-Predict divider direction and distinguish analog measurement from digital GPIO. 
-
-Concepts to Teach 
-
-Voltage dividers 
-
-variable resistance 
-
-sensor transfer behavior 
-
-Lab Mission 
-
-LDR, thermistor, potentiometer, TMP36 multimeter experiments 
-
-Build Materials 
-
-Analog sensors, multimeter 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Measure sensor outputs under controlled stimuli and graph/compare ranges. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-calculation worksheet, data/analog_measurements.csv, sensor notes. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Keep all ADC-facing signals within permitted input range. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why is an ADC needed for general analog measurement? 
-
-Answer / coaching note: A digital GPIO input represents logic state; an ADC quantizes an analog voltage into a numeric sample. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 12: SPI + MCP3008 ADC 
-
-Course II | Repo: 12-mcp3008/ | Target: 7 hours 
-
-Identify MOSI/MISO/SCLK/CE and convert normalized values to voltage/percent. 
-
-Concepts to Teach 
-
-SPI 
-
-chip select 
-
-10-bit conversion 
-
-normalized values 
-
-Lab Mission 
-
-Potentiometer -> MCP3008 -> Pi -> LCD instrument 
-
-Build Materials 
-
-MCP3008, potentiometer, LCD 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Enable SPI; verify wiring; read endpoints/midpoint; compare ADC and multimeter. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-src/adc_read.py, src/pot_instrument.py, calibration results. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-VREF/VDD and analog input must remain within the chosen 3.3 V domain. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What does chip select do on SPI? 
-
-Answer / coaching note: It selects which peripheral should respond during a transaction when devices share the bus. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 13: Human-Machine Interface 
-
-Course II | Repo: 13-servo-controller/ | Target: 7 hours 
-
-Implement pure mapping functions before connecting them to hardware. 
-
-Concepts to Teach 
-
-Scaling 
-
-mapping 
-
-deadband 
-
-clamping 
-
-calibration 
-
-Lab Mission 
-
-Pot -> ADC -> Python -> servo + LCD 
-
-Build Materials 
-
-MCP3008, pot, servo, LCD 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Unit-test mapping/deadband/clamp, then integrate ADC, servo, and display. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-src/mapping.py, tests/test_mapping.py, calibration.json, demo evidence. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Clamp servo output to tested mechanical limits. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What problem does a center deadband solve? 
-
-Answer / coaching note: It suppresses small input variation around center that would otherwise cause output jitter. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 14: Environmental Sensors 
-
-Course II | Repo: 14-sensors/ | Target: 7 hours 
-
-Separate sensor acquisition, conversion, presentation, and logging responsibilities. 
-
-Concepts to Teach 
-
-Multi-channel acquisition 
-
-unit conversion 
-
-CSV logging 
-
-Lab Mission 
-
-Temperature/light telemetry station 
-
-Build Materials 
-
-TMP36, LDR, thermistor, MCP3008, LCD 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Validate each sensor independently before combined logging. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-src/sensors.py, src/logger.py, telemetry.csv, validation table. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Cross-check temperature/voltage against a meter or reference before trusting derived values. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why keep raw samples in logs? 
-
-Answer / coaching note: Raw values make recalculation, calibration review, and debugging possible after the experiment. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 15: Filtering 
-
-Course II | Repo: 15-filtering/ | Target: 7 hours 
-
-Explain noise-vs-lag tradeoffs and implement testable filter classes/functions. 
-
-Concepts to Teach 
-
-Sampling 
-
-moving average 
-
-EMA 
-
-outlier handling 
-
-Lab Mission 
-
-Compare raw vs filtered streams 
-
-Build Materials 
-
-Sensors, MCP3008, Python 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Capture raw data once; replay same dataset through multiple filters for fair comparison. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-src/filters.py, tests/test_filters.py, comparison CSV/plot, analysis. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Do not let filtering hide safety-critical faults; retain raw data. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why compare filters on identical input data? 
-
-Answer / coaching note: It isolates algorithm differences from changes in the physical signal. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 16: Robotic Telemetry Console 
-
-Course II | Repo: 16-telemetry-console/ | Target: 7 hours 
-
-Modularize inputs, outputs, UI, alarms, and logging. 
-
-Concepts to Teach 
-
-Integrated UI 
-
-thresholds 
-
-alarm logic 
-
-structured telemetry 
-
-Lab Mission 
-
-Multi-screen console with adjustable threshold and servo gauge 
-
-Build Materials 
-
-Course I-II hardware 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Integrate one subsystem at a time; use a system test matrix before capstone demo. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-architecture diagram, src package, master telemetry CSV, test matrix. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Define safe/default output states when a sensor or display fails. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What is the advantage of modular subsystem boundaries? 
-
-Answer / coaching note: They reduce coupling and let developers test acquisition, logic, UI, and actuation independently. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 17: Coordinate Systems 
-
-Course III | Repo: 16-imu/ | Target: 7 hours 
-
-Use one coordinate/sign convention consistently in code, diagrams, logs, and tests. 
-
-Concepts to Teach 
-
-Cartesian axes 
-
-roll/pitch/yaw 
-
-sign conventions 
-
-Lab Mission 
-
-Body-frame diagrams and sign-convention reference 
-
-Build Materials 
-
-Reference materials 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Draw axes, physically rotate a model, annotate expected sign changes. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-coordinate diagram, conventions.md, review questions. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-No powered actuation required. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why document sign conventions before IMU coding? 
-
-Answer / coaching note: A consistent frame prevents sign inversions and control actions that move opposite the intended direction. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 18: IMU 
-
-Course III | Repo: 16-imu/ | Target: 7 hours 
-
-Read device identity/configuration, timestamps, rates, and units explicitly. 
-
-Concepts to Teach 
-
-Accelerometer and gyroscope acquisition 
-
-sample timing 
-
-Lab Mission 
-
-Read axes and display roll/pitch 
-
-Build Materials 
-
-Compatible IMU, LCD 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Scan bus, verify static gravity response, rotate one axis at a time, record expected signs. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-src/imu_reader.py, data/imu_raw.csv, axis validation evidence. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Use the sensor breakout voltage specified by its documentation; do not assume every IMU board is 5 V tolerant. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What different motion quantity does a gyro measure compared with an accelerometer? 
-
-Answer / coaching note: A gyro measures angular rate; an accelerometer measures specific force/acceleration. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 19: Sensor Calibration 
-
-Course III | Repo: 17-calibration/ | Target: 7 hours 
-
-Compute and apply offsets without mixing calibration and acquisition code. 
-
-Concepts to Teach 
-
-Bias 
-
-offset 
-
-scale 
-
-drift 
-
-repeatable sampling 
-
-Lab Mission 
-
-Stationary bias calibration saved to JSON 
-
-Build Materials 
-
-IMU, LCD 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Collect a stationary sample set, save calibration, reload, then run an independent verification dataset. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-src/calibrate.py, calibration.json, before_after.csv, results analysis. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Calibration fixture must be stable and repeatable. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why verify using a new dataset after calibration? 
-
-Answer / coaching note: Testing on fresh data shows whether the correction generalizes rather than only fitting the calibration samples. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 20: Sensor Fusion Concepts 
-
-Course III | Repo: 18-controls/ | Target: 7 hours 
-
-Explain why sensors have complementary strengths and implement fixed-rate fusion. 
-
-Concepts to Teach 
-
-Accelerometer noise 
-
-gyro drift 
-
-complementary filtering 
-
-Lab Mission 
-
-Single-sensor benchmark vs complementary filter 
-
-Build Materials 
-
-IMU, Python 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Replay logged motion through accel-only, gyro-only, and fused estimators. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-src/fusion.py, tests, comparison plot, parameter note. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Treat fixed dt as measured/validated timing, not an assumption when analyzing real runs. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why combine accelerometer and gyro information? 
-
-Answer / coaching note: The accelerometer provides a long-term gravity reference while the gyro captures rapid rotational change but accumulates drift when integrated. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 21: Closed-Loop Control 
-
-Course III | Repo: 18-controls/ | Target: 7 hours 
-
-Trace every signal around the feedback loop and clamp actuator commands. 
-
-Concepts to Teach 
-
-Setpoint 
-
-error 
-
-controller 
-
-actuator 
-
-plant 
-
-sensor 
-
-Lab Mission 
-
-Proportional-only servo feedback experiment 
-
-Build Materials 
-
-IMU, servo, Python 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Start with low gain on a propeller-free rig; disturb gently and log response. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-control block diagram, src/p_controller.py, response.csv, analysis. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Bench rig only; actuator limits and emergency disable must be available. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What is feedback error? 
-
-Answer / coaching note: The difference between desired setpoint and measured response, using the documented sign convention. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 22: PID Control 
-
-Course III | Repo: 19-pid/ | Target: 7 hours 
-
-Write a testable PID class and recognize overshoot, settling, offset, and saturation. 
-
-Concepts to Teach 
-
-P/I/D terms 
-
-anti-windup 
-
-derivative 
-
-tuning 
-
-step response 
-
-Lab Mission 
-
-Discrete PID + controlled gain comparisons 
-
-Build Materials 
-
-IMU, servo, Python 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Tune cautiously on the propeller-free servo rig; log gain sets and identical step commands. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-src/pid.py, tests/test_pid.py, pid_runs.csv, response plots. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Bound integral and output; provide immediate disengage. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What is integral anti-windup for? 
-
-Answer / coaching note: It prevents the integral term from growing without useful effect while the actuator is saturated. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 23: One-Axis Stabilization Rig 
-
-Course III | Repo: 20-stabilizer/ | Target: 7 hours 
-
-Integrate the control pipeline and distinguish sensor, control, actuator, and mechanics faults. 
-
-Concepts to Teach 
-
-Mechanics + IMU + fusion + PID + servo integration 
-
-Lab Mission 
-
-Propeller-free self-leveling trainer 
-
-Build Materials 
-
-IMU, servo, stand, LCD 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Mechanical inspection -> sensor-only test -> actuator-only test -> closed loop at low authority. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-rig diagram, src/stabilizer.py, calibration, test videos/logs. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-One-axis low-energy servo rig only; no propellers. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why test sensor and actuator paths separately first? 
-
-Answer / coaching note: It prevents a closed-loop failure from hiding whether the root cause is sensing, control logic, or actuation. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 24: Self-Leveling Instrument Platform 
-
-Course III | Repo: 20-stabilizer/ | Target: 7 hours 
-
-Demonstrate safe control, logging, disturbance testing, and quantitative analysis. 
-
-Concepts to Teach 
-
-Adjustable setpoint 
-
-emergency disengage 
-
-telemetry analysis 
-
-Lab Mission 
-
-Complete PID platform + graphs 
-
-Build Materials 
-
-IMU, servo, pot, E-stop, LCD 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Run defined disturbances at multiple gain sets and evaluate metrics consistently. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-pid_log.csv, plots, demo checklist, emergency-stop evidence. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-E-stop must disengage commanded servo output before dynamic tests. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What evidence makes a control demo engineering-grade? 
-
-Answer / coaching note: Repeatable test inputs, logged setpoint/measurement/output/error, defined metrics, and safety behavior, not just a video that looks stable. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 25: Quadcopter Physics & Architecture 
-
-Course IV | Repo: 21-px4/ | Target: 7 hours 
-
-Explain qualitatively how differential rotor thrust creates body-axis moments. 
-
-Concepts to Teach 
-
-Frame geometry 
-
-thrust 
-
-torque 
-
-roll/pitch/yaw mixing 
-
-CG 
-
-Lab Mission 
-
-Paper/model architecture and mixer reasoning 
-
-Build Materials 
-
-Reference materials 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Use simulation/model diagrams only; predict motions before observing SITL. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-frame diagram, mixer reasoning table, CG worksheet. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-No physical propeller work in this training lab. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why must motor identity and rotation convention be explicit? 
-
-Answer / coaching note: Control mixing depends on each actuator’s location and torque/thrust direction; ambiguity produces incorrect control behavior. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 26: Flight-Controller Architecture 
-
-Course IV | Repo: 21-px4/ | Target: 7 hours 
-
-Assign responsibilities to Linux companion software vs flight-control firmware. 
-
-Concepts to Teach 
-
-Companion computer vs real-time flight controller 
-
-MAVLink 
-
-Lab Mission 
-
-System architecture diagram 
-
-Build Materials 
-
-Raspberry Pi, PX4 references 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Trace telemetry, command, sensor, actuator, and failsafe paths in a block diagram. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-architecture.md, block diagram, interface contract table. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Safety-critical stabilization remains the flight controller’s responsibility in the architecture exercise. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What is the companion computer for in this course? 
-
-Answer / coaching note: Higher-level software such as telemetry/mission/application logic communicating with the flight controller, not direct replacement of the flight controller’s control loops. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 27: PX4 SITL 
-
-Course IV | Repo: 21-px4/ | Target: 7 hours 
-
-Reproduce an official SITL build, inspect simulated sensors, and record environment versions. 
-
-Concepts to Teach 
-
-PX4 source/build 
-
-Gazebo simulation 
-
-QGroundControl 
-
-Lab Mission 
-
-Build and run simulated x500; verify telemetry 
-
-Build Materials 
-
-Ubuntu/WSL2/VM as supported by current docs, PX4, Gazebo, QGC 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Clone recursively, install supported toolchain per current PX4 docs, build px4_sitl gz_x500, connect QGC. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-environment.md, terminal build log, screenshots, troubleshooting notes. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Simulation only; pin dependency versions/commit used for class reproducibility. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why record the PX4 commit/version? 
-
-Answer / coaching note: Simulation and dependency behavior changes over time; a commit/version makes the lab reproducible. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 28: Virtual Flight & Failsafe Lab 
-
-Course IV | Repo: 21-px4/ | Target: 7 hours 
-
-Observe state/mode changes and validate documented failsafe configuration in simulation. 
-
-Concepts to Teach 
-
-Flight modes 
-
-arming checks 
-
-simulated faults 
-
-failsafe behavior 
-
-Lab Mission 
-
-Simulated flight profile and controlled fault tests 
-
-Build Materials 
-
-PX4 SITL, Gazebo, QGC, controller optional 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Save baseline parameters/logs; execute one simulated fault at a time; restore baseline between cases. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-failsafe matrix, parameter snapshot, simulator logs, screenshots. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-SITL only; do not translate fault injection tests directly to real aircraft without formal safety planning. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why reset to a baseline between fault cases? 
-
-Answer / coaching note: It prevents one parameter/state change from contaminating the next test and makes results attributable. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 29: Telemetry Programming with MAVSDK 
-
-Course IV | Repo: 22-mavsdk/ | Target: 7 hours 
-
-Build connection, subscription, timeout, formatting, and logging layers separately. 
-
-Concepts to Teach 
-
-Async telemetry streams 
-
-connection state 
-
-data logging 
-
-Lab Mission 
-
-Python companion telemetry application 
-
-Build Materials 
-
-MAVSDK Python, PX4 SITL; LCD optional bridge 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-First log SITL telemetry on the development machine; then bridge selected fields to the Pi/LCD. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-src/telemetry_app.py, requirements.txt, telemetry.csv, disconnect test. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Application must handle lost/late telemetry without pretending stale data is current. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why implement communication timeout handling? 
-
-Answer / coaching note: A robotics application must distinguish fresh telemetry from connection loss or stale data and transition safely. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 30: UAV Power Systems 
-
-Course IV | Repo: 23-uav-design/ | Target: 7 hours 
-
-Build conservative requirements and identify manufacturer data needed before selecting hardware. 
-
-Concepts to Teach 
-
-Battery terminology 
-
-motor/ESC relationships 
-
-power budget 
-
-Lab Mission 
-
-Paper power-system analysis + prop-free inspection checklist 
-
-Build Materials 
-
-References/bench-inspection material 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Use datasheets/manufacturer data for calculations; peer-review units and assumptions. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-power_budget.xlsx/csv, assumptions.md, bench checklist. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-No powered propeller testing in this course resource. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: Why document assumptions beside calculations? 
-
-Answer / coaching note: A number without its source, units, operating point, and assumptions is not reproducible engineering evidence. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 31: Aircraft Design Project 
-
-Course IV | Repo: 23-uav-design/ | Target: 7 hours 
-
-Convert mission needs into testable requirements and verification evidence. 
-
-Concepts to Teach 
-
-Requirements 
-
-architecture 
-
-budgets 
-
-FMEA 
-
-verification planning 
-
-Lab Mission 
-
-Seven-part paper/CAD engineering package 
-
-Build Materials 
-
-CAD/diagram tools, official platform documentation 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Requirements -> architecture -> budgets -> FMEA -> test plan; review traceability before procurement. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-requirements.md, block/wiring diagrams, mass/power budgets, FMEA, test_plan.md. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Design/review only; purchasing/flight hardware follows the program’s qualification gates. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What makes a requirement testable? 
-
-Answer / coaching note: It states an observable or measurable condition and a clear verification method/pass criterion. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-Week 32: CAPSTONE: Autonomous UAV Systems Development Platform 
-
-Course IV | Repo: capstone/ | Target: 7 hours 
-
-Integrate repository structure, safe states, telemetry, testing, and oral system explanation. 
-
-Concepts to Teach 
-
-Physical trainer state machine + PX4 SITL + MAVSDK + evidence 
-
-Lab Mission 
-
-Pass T01-T12 with physical trainer and virtual bridge 
-
-Build Materials 
-
-Full lab trainer hardware + simulation stack 
-
-Instructor Demonstration + Student How-To 
-
-Phase 
-
-Student action 
-
-Evidence 
-
-1 Design 
-
-Create/update schematic, pin map, interfaces, and safety boundary. 
-
-diagram + pin table 
-
-2 Predict 
-
-Write expected outputs, calculations, signs, or states before building. 
-
-prediction section 
-
-3 Build 
-
-Freeze interfaces; run component tests; run integration tests; then execute T01-T12 as scripted acceptance tests. 
-
-bench/build evidence 
-
-4 Measure 
-
-Capture relevant voltages, raw values, timing, state, or simulator data. 
-
-data/log file 
-
-5 Test 
-
-Execute nominal test, safe edge case, and recovery test. 
-
-test matrix 
-
-6 Diagnose 
-
-If observed != expected, reduce to the smallest failing subsystem. 
-
-problem/root-cause note 
-
-7 Document 
-
-acceptance_tests/, data/, diagrams/, src/, final README, video, traceability matrix. 
-
-README + artifacts 
-
-8 Improve 
-
-Make one evidence-based improvement and rerun the affected test. 
-
-before/after result 
-
-Safety / Stop Conditions 
-
-Physical portion remains low-energy/propeller-free; UAV motion remains simulated until external regulatory/safety qualification. 
-
-Suggested Source Files 
-
-README.md, diagrams/system-or-circuit-diagram, data/measurements-or-log, src/main.py, tests/ or test procedure 
-
-Knowledge Check & Exit Ticket 
-
-KNOWLEDGE CHECK: What is the capstone’s strongest evidence of mastery? 
-
-Answer / coaching note: Traceable acceptance-test evidence plus the ability to explain every signal, power, software, and state path without relying on the wiring diagram. 
-
-Exit ticket: In 3-5 sentences, state what you expected, what you observed, one discrepancy, how you verified the final result, and the Git commit that contains the evidence. 
-
-3. Software Engineering Practices Used Across All 32 Weeks 
-
-Small functions 
-
-Separate hardware acquisition, transformation/logic, actuation, display, and logging. Pure functions should be unit-tested without hardware. 
-
-Configuration 
-
-Keep pin numbers, thresholds, calibration values, and runtime settings in clearly named constants/config files rather than scattering literals. 
-
-Errors and cleanup 
-
-Validate configuration early; handle expected communication failures; close devices/files cleanly; never suppress exceptions without logging why. 
-
-Logging 
-
-Record timestamps, units, system state, raw measurement where useful, derived values, and faults. A log should help reconstruct what happened. 
-
-Testing pyramid 
-
-Use pure unit tests for math/state logic, hardware-in-the-loop smoke tests for GPIO/peripherals, then system acceptance tests for integrated behavior. 
-
-Git hygiene 
-
-Use small meaningful commits and readable messages. Never commit secrets, private keys, virtual environments, cache files, or huge generated datasets. 
-
-# .gitignore 
-.venv/ 
-__pycache__/ 
-*.pyc 
-.pytest_cache/ 
-.vscode/*.log 
-.env 
-*.key 
-*.pem 
- 
-
-4. Lab Test Matrix Template 
-
-ID 
-
-Test 
-
-Precondition 
-
-Steps 
-
-Expected 
-
-Actual 
-
-Pass? 
-
-Evidence 
-
-T01 
-
-Power-on/default state 
-
-Wiring inspected 
-
-Power system / start software 
-
-Documented safe default 
-
- 
-
-[ ] 
-
- 
-
-T02 
-
-Nominal function 
-
-Baseline ready 
-
-Execute normal input/action 
-
-Expected output/state 
-
- 
-
-[ ] 
-
- 
-
-T03 
-
-Boundary/edge 
-
-Safe bounded condition 
-
-Apply boundary value 
-
-Clamped/handled response 
-
- 
-
-[ ] 
-
- 
-
-T04 
-
-Fault/recovery 
-
-Safe fault selected 
-
-Introduce fault, observe, restore 
-
-Fault detected + deterministic recovery 
-
- 
-
-[ ] 
-
- 
-
-5. Assessment Rubric 
-
-Category 
-
-Weight 
-
-Exceeds 
-
-Meets 
-
-Needs Rework 
-
-Safety & engineering method 
-
-20% 
-
-All gates evidenced; anticipates hazards 
-
-Required safety gates followed 
-
-Missing/unsafe verification 
-
-Software quality 
-
-20% 
-
-Modular, readable, tested 
-
-Readable and functional 
-
-Monolithic, fragile, or undocumented 
-
-Hardware/integration correctness 
-
-20% 
-
-Accurate, clean, reproducible 
-
-Functions as specified 
-
-Pin/power/interface errors 
-
-Testing & data 
-
-20% 
-
-Strong edge cases + quantitative evidence 
-
-Nominal test + recorded results 
-
-Claims without evidence 
-
-Repository/documentation 
-
-15% 
-
-Professional reproduction package 
-
-10 artifacts present 
-
-Missing/inconsistent artifacts 
-
-Knowledge & reflection 
-
-5% 
-
-Explains cause/effect and tradeoffs 
-
-Explains core concept 
-
-Cannot explain observed behavior 
-
-6. Capstone Repository Checklist 
-
-T01-T12 acceptance tests each have procedure, expected result, actual result, status, and evidence link. 
-
-Physical trainer defaults to DISARMED/safe state and is propeller-free. 
-
-Sensor/ADC/LCD self-test results are visible and logged. 
-
-MAVSDK connection, telemetry ingestion, logging, and communication-loss behavior are tested. 
-
-Final architecture diagram traces power, signal, software, and state-flow boundaries. 
-
-README contains one-command/short-command setup where practical plus exact environment/version information. 
-
-Final demonstration includes both success cases and at least one intentionally induced safe fault/recovery case. 
-
-7. Current Online Reference Baseline (reviewed December 2026) 
-
-Resource 
-
-URL 
-
-Use in course 
-
-Raspberry Pi remote access / SSH 
-
-https://www.raspberrypi.com/documentation/remote-access/ssh/getting-started.html 
-
-Official Raspberry Pi guidance for SSH-based remote access. 
-
-Visual Studio Code Remote - SSH 
-
-https://code.visualstudio.com/docs/remote/ssh 
-
-Remote folder development: editing, terminal, extensions, IntelliSense, and debugging on the remote host. 
-
-GPIO Zero 2.0.1.post3 documentation 
-
-https://gpiozero.readthedocs.io/en/latest/ 
-
-Current GPIO Zero docs; use recipes and API docs, including mock pins and pin factories. 
-
-GPIO Zero installation 
-
-https://gpiozero.readthedocs.io/en/latest/installing.html 
-
-Documents Raspberry Pi OS packages, virtual environments, and current lgpio guidance. 
-
-PX4 main: building PX4 
-
-https://docs.px4.io/main/en/dev_setup/building_px4 
-
-Official source checkout/build path and the px4_sitl gz_x500 simulator build. 
-
-PX4 simulation 
-
-https://docs.px4.io/main/en/simulation/ 
-
-Official simulation concepts and supported simulator guidance. 
-
-Raspberry Pi hardware documentation 
-
-https://www.raspberrypi.com/documentation/computers/raspberry-pi.html 
-
-Use for GPIO/header/platform facts and model-specific hardware details. 
-
-MAVSDK / PX4 robotics docs 
-
-https://docs.px4.io/main/en/robotics/mavsdk 
-
-Use current PX4 documentation before implementing course telemetry examples. 
-
-Currency rule for instructors: at the start of each cohort, re-check official Raspberry Pi, VS Code, GPIO Zero, PX4, QGroundControl, Gazebo, MAVSDK, FAA, and component-manufacturer documentation. Record the software versions and source dates/commits used by the cohort; do not silently rely on an older screenshot or command when official setup procedures change. 
-
-8. Instructor Notes: Known Corrections / Improvements to Apply 
-
-Do not teach a transistor package pin order from memory. Require students to identify the exact PN2222A/P2N2222A device and package and verify pinout from that manufacturer’s datasheet before wiring. Different parts/packages may not share the same lead order. 
-
-Do not treat GPIO current limits as a universal single fixed number without referencing the exact Raspberry Pi hardware documentation and electrical design. In beginner labs, design conservatively and use GPIO only for logic-level control. 
-
-For motor labs, verify the motor’s stall/startup current and the driver/transistor ratings. The instructional topology is the learning objective; component suitability must be checked for the actual motor. 
-
-Treat I2C address 0x27 as an expected example, not a guaranteed address. Measure logic levels and scan the bus. 
-
-For IMU and analog-sensor formulas, calibrate against the actual part and supply/reference voltage; example nominal values are not acceptance evidence. 
-
-For PX4/Gazebo/MAVSDK, use the current official main/release documentation for the cohort and pin course versions so all students reproduce the same environment. 
-
-9. Sources 
-
-This training guide is derived from the supplied Robotics Engineering I-IV Lab Manual & Training Guide and Curriculum & Progress Tracker, then updated with current official online documentation listed above. Online source content was reviewed for the December 2026 course baseline. 
+This proves debugging
