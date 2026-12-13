@@ -1,1285 +1,1785 @@
-# 🤖 Robotics Engineering I-IV
+# Week 04 - Transistors as Electronic Switches
 
-> **From Electronics Fundamentals to Autonomous UAV Systems**
-
-This repository is a 32-week, project-based robotics engineering curriculum designed to take a junior developer from basic electronics and Python-controlled hardware through sensors, embedded interfaces, control systems, PID, PX4 simulation, MAVSDK telemetry, and an autonomous UAV systems capstone.
-
-The program emphasizes both **software engineering** and **engineering documentation**.
-
-You are not finished with a lab simply because the hardware works.
-
-Every lab must demonstrate:
-
-1. What you designed
-2. What you predicted
-3. What you built
-4. What you measured
-5. How you tested it
-6. What failed
-7. How you diagnosed it
-8. How you improved it
+> **Course:** Robotics Engineering I  
+> **Week:** 04  
+> **Repository Folder:** `04-transistors/`  
+> **Student:** [Student Name]  
+> **Status:** 🟡 In Progress  
+> **Started:** YYYY-MM-DD  
+> **Completed:** Not Yet Completed  
+> **Evidence Commit:** Not Yet Assigned
 
 ---
 
-# 📚 Program Overview
+# 📋 Lab Overview
 
-| Course | Weeks | Focus |
-|---|---:|---|
-| Course I | 1-8 | Electronics & Physical Computing Foundations |
-| Course II | 9-16 | Sensors, Data & Embedded Interfaces |
-| Course III | 17-24 | Robotics & Control Engineering |
-| Course IV | 25-32 | UAV Systems Engineering & Capstone |
+## Objective
 
-**Recommended pace:** 6-8 hours per week
+The objective of this lab is to understand how a transistor can allow a low-power Raspberry Pi GPIO signal to control a separate electrical load path.
 
-**Target program duration:** 32 weeks
+The student will build a **low-side NPN transistor switch** controlling an LED.
 
-**Primary development environment:**
-
-- Raspberry Pi
-- Raspberry Pi OS
-- Python 3
-- GPIO Zero
-- Visual Studio Code
-- VS Code Remote - SSH
-- Git
-- GitHub
-- PX4
-- Gazebo
-- QGroundControl
-- MAVSDK
-
----
-
-# 🎯 Program Learning Outcomes
-
-By the end of the program, you should be able to:
-
-- Build and diagnose basic electronic circuits.
-- Work safely with Raspberry Pi GPIO.
-- Develop Python applications that interact with physical hardware.
-- Work with digital inputs and outputs.
-- Control LEDs, buzzers, motors, and servos.
-- Use PWM for output control.
-- Communicate with devices using I2C and SPI.
-- Acquire analog measurements with an ADC.
-- Collect and log sensor telemetry.
-- Filter noisy sensor measurements.
-- Use accelerometers and gyroscopes.
-- Calibrate sensors.
-- Implement basic sensor fusion.
-- Explain closed-loop feedback.
-- Implement and tune a PID controller.
-- Build a one-axis stabilization system.
-- Use Git and GitHub for engineering traceability.
-- Build software using professional repository practices.
-- Run PX4 Software-in-the-Loop simulations.
-- Interact with simulated vehicles using MAVSDK.
-- Design and verify a robotics system using acceptance tests.
-
----
-
-# 🧭 The 8-Step Engineering Method
-
-Every lab in this repository follows the same engineering process.
-
-## 1. DESIGN
-
-Before wiring or coding:
-
-- Read the lab requirements.
-- Identify inputs and outputs.
-- Identify required components.
-- Create the schematic.
-- Determine GPIO assignments.
-- Determine power requirements.
-- Identify safety limits.
-
-### Deliverables
-
-- Schematic
-- Wiring/pin table
-- Component list
-
----
-
-## 2. PREDICT
-
-Determine what should happen **before running the experiment**.
-
-Examples:
-
-- Expected voltage
-- Expected LED current
-- Expected sensor value
-- Expected servo angle
-- Expected state transition
-- Expected controller response
-
-Write calculations when applicable.
-
-Example:
+The system introduces the architecture:
 
 ```text
-V = I × R
+CONTROL PATH
+=============
 
-I = V / R
+Python
+   ↓
+GPIO18
+   ↓
+Base Resistor
+   ↓
+Transistor Base
+
+
+LOAD PATH
+=========
+
+Supply
+   ↓
+LED Resistor
+   ↓
+LED
+   ↓
+Transistor Collector
+   ↓
+Transistor Emitter
+   ↓
+Ground
 ```
 
-Do not change the predicted value after seeing the measurement.
+The core engineering concept is:
 
-The difference between prediction and observation is part of the experiment.
+> **The control signal and load-current path have different responsibilities.**
 
----
+The Raspberry Pi GPIO controls the transistor.
 
-## 3. BUILD
-
-Construct the circuit or software system.
-
-For physical labs:
-
-1. Disconnect power.
-2. Build the circuit.
-3. Compare wiring with the schematic.
-4. Verify component orientation.
-5. Verify the ground path.
-6. Verify supply voltage.
-7. Have the circuit inspected if required.
-8. Apply power.
-
-For software-only labs:
-
-1. Create the required folder.
-2. Create the Python environment.
-3. Create the source files.
-4. Implement the smallest functional version.
-5. Run a smoke test.
+The transistor switches the load path.
 
 ---
 
-## 4. MEASURE
+# 🎯 Learning Objectives
 
-Collect actual data.
+By completing this lab, I will be able to:
 
-Depending on the experiment, measure:
+- [ ] Explain what a transistor is.
+- [ ] Identify an NPN bipolar junction transistor.
+- [ ] Explain Base, Collector, and Emitter.
+- [ ] Identify the pins of the **actual transistor being used** from its datasheet.
+- [ ] Explain transistor switching.
+- [ ] Explain cutoff.
+- [ ] Explain saturation.
+- [ ] Explain why a GPIO control signal should not be confused with load power.
+- [ ] Calculate approximate base current.
+- [ ] Explain the purpose of a base resistor.
+- [ ] Construct a low-side transistor switch.
+- [ ] Control a transistor from Python.
+- [ ] Measure base-emitter voltage.
+- [ ] Measure collector-emitter voltage.
+- [ ] Compare transistor OFF and ON states.
+- [ ] Diagnose incorrect transistor wiring.
+- [ ] Document transistor package identification.
+- [ ] Prepare for higher-current load control in Week 5.
 
-- Voltage
-- Current
-- Resistance
-- ADC values
-- Temperature
-- Sensor values
-- PWM duty cycle
-- Servo position
-- Loop timing
-- Control error
-- State transitions
-- Simulator telemetry
+---
 
-Never write:
+# 🧠 1. Why Transistors Matter in Robotics
+
+So far, the course has used GPIO to control small indicator LEDs directly.
+
+Robots eventually need to control devices such as:
 
 ```text
-It worked.
+Motors
+Relays
+Solenoids
+Higher-current lighting
+Other actuators
 ```
 
-when you can write:
+These are not generally treated like a simple low-current GPIO indicator.
+
+Instead, the architecture becomes:
 
 ```text
-Expected voltage: 3.30 V
-Measured voltage: 3.27 V
-Difference: -0.03 V
+Computer / Controller
+        ↓
+    Control Signal
+        ↓
+   Driver / Switch
+        ↓
+      Load
+```
+
+A transistor is one component that can provide this switching function.
+
+---
+
+# 🔬 2. Bipolar Junction Transistor
+
+This lab uses an **NPN bipolar junction transistor**, abbreviated:
+
+```text
+NPN BJT
+```
+
+The transistor has three terminals:
+
+```text
+Base
+Collector
+Emitter
+```
+
+abbreviated:
+
+```text
+B
+C
+E
 ```
 
 ---
 
-## 5. TEST
+# 3. Simplified Switching Model
 
-Execute a documented test procedure.
+For this lab, we will initially think of the transistor as an electronically controlled switch.
 
-At minimum, consider:
-
-- Normal operation
-- Boundary conditions
-- Safe failure condition
-- Recovery behavior
-
-Record:
+## OFF State
 
 ```text
-Expected Result
-Actual Result
-PASS / FAIL
-Evidence
+Base not sufficiently driven
+        ↓
+Transistor OFF
+        ↓
+Collector-to-emitter load path does not conduct normally
+        ↓
+LED OFF
 ```
 
 ---
 
-## 6. DIAGNOSE
-
-When something fails, do not immediately rebuild everything.
-
-Reduce the problem to the smallest failing subsystem.
-
-Example:
+## ON State
 
 ```text
-Servo not moving
+Base driven
     ↓
-Is Python running?
+Transistor ON
     ↓
-Is GPIO changing?
+Collector-to-emitter load path conducts
     ↓
-Is signal reaching servo?
-    ↓
-Does servo have 5 V power?
-    ↓
-Is common ground connected?
+LED ON
 ```
 
-Document the investigation.
+This is a simplified switching model.
 
-Failures are part of the engineering evidence.
-
----
-
-## 7. DOCUMENT
-
-Update the lab repository with:
-
-- Code
-- Diagrams
-- Measurements
-- Test procedures
-- Test results
-- Photos
-- Problems
-- Root cause
-- Resolution
-- Lessons learned
-
-Then commit the lab evidence.
+A transistor is not literally a mechanical switch, but this model is useful for the current experiment.
 
 ---
 
-## 8. IMPROVE
+# 🔌 4. Base, Collector & Emitter
 
-Make at least one improvement when practical.
+## Base
 
-Examples:
+The Base is the control terminal in this BJT switching experiment.
 
-- Refactor duplicated Python code.
-- Improve variable names.
-- Add input validation.
-- Add a test.
-- Improve wiring.
-- Reduce sensor noise.
-- Add error handling.
-- Improve logging.
-- Improve documentation.
-
-Then rerun the affected tests.
-
----
-
-# 💻 Development Environment
-
-The recommended workflow uses **Visual Studio Code on the developer computer** connected to the Raspberry Pi through **Remote - SSH**.
-
-The Raspberry Pi is the development target.
-
-Code that interacts with GPIO should execute on the Raspberry Pi.
-
----
-
-# 🛠 Initial Raspberry Pi Setup
-
-Update packages:
-
-```bash
-sudo apt update
-sudo apt full-upgrade -y
-```
-
-Install the core development tools:
-
-```bash
-sudo apt install -y \
-    git \
-    python3 \
-    python3-venv \
-    python3-gpiozero
-```
-
-Verify:
-
-```bash
-python3 --version
-git --version
-```
-
----
-
-# 🖥 Visual Studio Code Setup
-
-Install on the development computer:
-
-- Visual Studio Code
-- Remote - SSH extension
-- Python extension
-- Git support
-
-Connect to the Raspberry Pi:
+Conceptually:
 
 ```text
-Ctrl+Shift+P
+GPIO18
+   ↓
+Base Resistor
+   ↓
+Base
 ```
-
-Select:
-
-```text
-Remote-SSH: Connect to Host
-```
-
-Connect to the Raspberry Pi.
-
-Open the repository:
-
-```text
-~/Repo/robotics_engineering/robotics-engineering
-```
-
-The repository root should be the folder opened in VS Code.
 
 ---
 
-# 🐍 Python Virtual Environment
+## Collector
 
-From the repository root:
+The Collector is connected to the switched load path.
 
-```bash
-cd ~/Repo/robotics_engineering/robotics-engineering
-```
-
-Create the environment:
-
-```bash
-python3 -m venv .venv --system-site-packages
-```
-
-Activate it:
-
-```bash
-source .venv/bin/activate
-```
-
-Verify:
-
-```bash
-which python
-python --version
-```
-
-The terminal prompt should normally show:
+Conceptually:
 
 ```text
-(.venv)
+Load
+ ↓
+Collector
 ```
-
-while the environment is active.
 
 ---
 
-# 📁 Repository Structure
+## Emitter
 
-The final repository should evolve toward this structure:
+The Emitter provides the low-side return toward ground in this circuit.
 
 ```text
-robotics-engineering/
-│
-├── README.md
-├── .gitignore
-├── requirements.txt
-│
-├── docs/
-│   ├── safety.md
-│   ├── pin-conventions.md
-│   └── troubleshooting.md
-│
-├── 01-electronics/
-├── 02-gpio/
-├── 03-digital-input/
-├── 04-transistors/
-├── 05-dc-motor/
-├── 06-pwm/
-├── 07-servo/
-├── 08-state-machine/
-│
-├── 09-shift-register/
-├── 10-i2c-lcd/
-├── 11-analog/
-├── 12-mcp3008/
-├── 13-servo-controller/
-├── 14-sensors/
-├── 15-filtering/
-├── 16-telemetry-console/
-│
-├── 17-coordinate-systems/
-├── 18-imu/
-├── 19-calibration/
-├── 20-sensor-fusion/
-├── 21-controls/
-├── 22-pid/
-├── 23-stabilizer/
-├── 24-self-leveling-platform/
-│
-├── 25-quadcopter-architecture/
-├── 26-flight-controller-architecture/
-├── 27-px4-sitl/
-├── 28-failsafe-testing/
-├── 29-mavsdk/
-├── 30-uav-power/
-├── 31-uav-design/
-│
-└── capstone/
+Emitter
+   ↓
+Ground
 ```
-
-> **Important:** If existing curriculum folder names already differ from this example, preserve the existing repository names rather than renaming completed work merely to match this diagram.
 
 ---
 
-# 📦 Standard Lab Folder Structure
+# ⚠️ 5. Critical Datasheet Rule
 
-Each lab should normally contain:
+> **DO NOT ASSUME THE TRANSISTOR PINOUT FROM ITS SHAPE.**
+
+Do not use rules such as:
 
 ```text
-NN-lab-name/
+"flat face toward me means..."
+```
+
+unless that orientation has been explicitly verified against the datasheet for the exact component and package being used.
+
+Before inserting the transistor into the breadboard, identify:
+
+```text
+Manufacturer:
+________________________
+
+Part Number:
+________________________
+
+Package:
+________________________
+
+Datasheet:
+________________________
+```
+
+Then determine:
+
+```text
+Pin / Lead 1 = __________________
+
+Pin / Lead 2 = __________________
+
+Pin / Lead 3 = __________________
+```
+
+Record the source used to determine the pinout.
+
+---
+
+# 📄 6. Transistor Identification Record
+
+## Physical Component
+
+Marking printed on transistor:
+
+```text
+____________________________________
+```
+
+Manufacturer, if known:
+
+```text
+____________________________________
+```
+
+Exact part number:
+
+```text
+____________________________________
+```
+
+Package:
+
+```text
+____________________________________
+```
+
+Datasheet URL:
+
+```text
+____________________________________
+```
+
+---
+
+## Verified Pin Assignment
+
+| Physical Lead / Pin | Datasheet Function | Verified |
+|---|---|---|
+| 1 | `[record from exact datasheet]` | ⬜ |
+| 2 | `[record from exact datasheet]` | ⬜ |
+| 3 | `[record from exact datasheet]` | ⬜ |
+
+---
+
+# 🖼️ 7. Datasheet Evidence
+
+Create:
+
+```text
+diagrams/transistor-pinout-reference.png
+```
+
+This artifact should identify:
+
+- part number
+- package
+- pin number
+- Base
+- Collector
+- Emitter
+
+Do not substitute a generic internet pinout for the exact component documentation.
+
+---
+
+# 💡 8. What Is a Low-Side Switch?
+
+In a low-side switch, the transistor is positioned between the load and ground.
+
+Conceptually:
+
+```text
+Supply
+  │
+  │
+ Load
+  │
+  │
+Collector
+   │
+  BJT
+   │
+Emitter
+   │
+  GND
+```
+
+The control path is:
+
+```text
+GPIO
+  │
+Base Resistor
+  │
+Base
+```
+
+---
+
+# 📐 9. Week 4 Circuit Architecture
+
+The Week 4 load remains a low-current LED.
+
+```text
+             LOAD PATH
+
+             +3.3 V
+                │
+                │
+             [220 Ω]
+                │
+                │
+               LED
+                │
+                │
+            Collector
+                │
+               BJT
+                │
+             Emitter
+                │
+                │
+               GND
+
+
+            CONTROL PATH
+
+GPIO18 ─── [1 kΩ] ─── Base
+```
+
+> The diagram communicates circuit topology. The actual Base, Collector, and Emitter physical leads must come from the verified datasheet for the transistor in hand.
+
+---
+
+# 🛡️ 10. Safety Gate
+
+> **DO NOT APPLY POWER UNTIL THE TRANSISTOR PINOUT IS VERIFIED.**
+
+## Component Verification
+
+- [ ] Exact transistor part number identified.
+- [ ] Manufacturer identified where possible.
+- [ ] Package identified.
+- [ ] Datasheet obtained.
+- [ ] Base pin verified.
+- [ ] Collector pin verified.
+- [ ] Emitter pin verified.
+
+---
+
+## Circuit Verification
+
+- [ ] Raspberry Pi powered off before wiring.
+- [ ] GPIO18 correctly identified.
+- [ ] Physical header pin cross-checked.
+- [ ] 1 kΩ base resistor installed.
+- [ ] LED current-limiting resistor installed.
+- [ ] LED polarity verified.
+- [ ] Collector correctly connected to load path.
+- [ ] Emitter correctly connected to ground.
+- [ ] Base is not connected directly to GPIO without the intended resistor.
+- [ ] No 5 V connection reaches GPIO.
+- [ ] No motor connected.
+- [ ] No relay connected.
+- [ ] No inductive load connected.
+- [ ] Circuit compared against schematic.
+- [ ] Instructor/peer inspection performed if required.
+
+---
+
+# 📦 11. Bill of Materials
+
+| Component | Qty | Value / Part | Purpose |
+|---|---:|---|---|
+| Raspberry Pi | 1 | [model] | Controller |
+| Breadboard | 1 | Solderless | Circuit construction |
+| NPN transistor | 1 | Exact part: `[record]` | Electronic switch |
+| Base resistor | 1 | 1 kΩ | Base-current limiting |
+| LED resistor | 1 | 220-330 Ω | LED current limiting |
+| LED | 1 | [color/type] | Switched load |
+| Jumper wires | Several | N/A | Connections |
+| Digital multimeter | 1 | DC voltage/resistance | Verification |
+
+---
+
+# 🗺️ 12. Pin Mapping
+
+| Function | BCM | Physical Pin | Direction |
+|---|---:|---:|---|
+| Transistor control | GPIO18 | 12 | Output |
+| GND | N/A | `[record]` | Reference |
+
+---
+
+# 🔌 13. Transistor Connection Table
+
+Do not complete the physical-lead column until the actual datasheet is checked.
+
+| Function | Physical Transistor Lead | Connection |
+|---|---|---|
+| Base | `[datasheet]` | 1 kΩ resistor to GPIO18 |
+| Collector | `[datasheet]` | LED load return |
+| Emitter | `[datasheet]` | GND |
+
+---
+
+# 📐 14. Schematic Artifact
+
+Create:
+
+```text
+diagrams/week04-bjt-switch-schematic.png
+```
+
+The schematic must include:
+
+- Raspberry Pi GPIO18
+- 1 kΩ base resistor
+- transistor symbol
+- B, C, and E labels
+- load resistor
+- LED
+- supply
+- ground
+
+---
+
+# 🔮 15. Predictions
+
+Record predictions **before powering the finished circuit**.
+
+## P01 - GPIO LOW
+
+Command:
+
+```text
+GPIO18 = LOW
+```
+
+Predicted:
+
+```text
+Transistor = OFF
+LED        = OFF
+```
+
+---
+
+## P02 - GPIO HIGH
+
+Command:
+
+```text
+GPIO18 = HIGH
+```
+
+Predicted:
+
+```text
+Transistor = ON
+LED        = ON
+```
+
+---
+
+# 🧮 16. Base-Current Prediction
+
+The base resistor is:
+
+```text
+R_B = 1 kΩ
+```
+
+The GPIO HIGH level is nominally:
+
+```text
+V_GPIO ≈ 3.3 V
+```
+
+For a preliminary engineering estimate, if the base-emitter junction is approximately:
+
+```text
+V_BE ≈ 0.7 V
+```
+
+then the base-resistor voltage is approximately:
+
+```text
+V_RB ≈ 3.3 V - 0.7 V
+```
+
+```text
+V_RB ≈ 2.6 V
+```
+
+Using Ohm's Law:
+
+```text
+I_B = V_RB / R_B
+```
+
+```text
+I_B ≈ 2.6 V / 1000 Ω
+```
+
+```text
+I_B ≈ 0.0026 A
+```
+
+```text
+I_B ≈ 2.6 mA
+```
+
+This is a **prediction**, not a measured result.
+
+---
+
+# 📊 17. Prediction Table
+
+| Parameter | OFF Prediction | ON Prediction |
+|---|---:|---:|
+| GPIO18 | ≈ 0 V | ≈ 3.3 V |
+| LED | OFF | ON |
+| Base-emitter voltage | `[predict]` | ≈ 0.7 V initial estimate |
+| Collector-emitter voltage | `[predict]` | Low when driven into switching saturation |
+| Estimated base current | ≈ 0 mA | ≈ 2.6 mA |
+
+Actual values must be measured.
+
+---
+
+# 📁 18. Week 4 Repository Structure
+
+Create:
+
+```text
+04-transistors/
 │
 ├── README.md
 │
 ├── src/
-│   └── main.py
+│   ├── transistor_switch.py
+│   └── transistor_test_sequence.py
 │
 ├── tests/
+│   └── test-procedure.md
 │
 ├── diagrams/
+│   ├── week04-bjt-switch-schematic.png
+│   └── transistor-pinout-reference.png
 │
 ├── data/
+│   └── transistor-measurements.csv
 │
 └── media/
+    ├── bench-overview.jpg
+    ├── transistor-closeup.jpg
+    ├── led-off.jpg
+    └── led-on.jpg
 ```
 
-Some labs will not need every directory.
-
-For example, Week 1 does not require Python source code.
-
-Create directories only when they serve the lab.
-
----
-
-# ✅ The 10 Required Engineering Artifacts
-
-Every completed lab must contain or reference the following artifacts.
-
----
-
-# Artifact 01: Lab README
-
-## Purpose
-
-The lab README is the primary engineering report.
-
-Someone who did not participate in the experiment should be able to understand:
-
-- What the lab tested
-- How the system was built
-- How to reproduce it
-- What happened
-- What was learned
-
-## File
-
-```text
-README.md
-```
-
-## Create It
-
-From the lab folder:
+Create:
 
 ```bash
-touch README.md
+mkdir -p src tests diagrams data media
 ```
 
-Open the file in VS Code.
-
-Use this template:
-
-```markdown
-# Week NN - Lab Name
-
-## Objective
-
-Describe what the experiment is intended to demonstrate.
-
-## Safety Gate
-
-List the safety checks required before power-on.
-
-## Theory
-
-Explain the engineering concepts being tested.
-
-## Schematic
-
-diagrams/schematic.png
-
-## Component List
-
-| Component | Quantity | Value / Part | Purpose |
-|---|---:|---|---|
-| Example | 1 | Example | Example |
-
-## Wiring / Pin Map
-
-| Source | Pin | Destination | Purpose |
-|---|---|---|---|
-| Example | Example | Example | Example |
-
-## Calculations / Predictions
-
-Show expected values before running the experiment.
-
-## Build Procedure
-
-1. Step one
-2. Step two
-3. Step three
-
-## How to Run
-
-Explain exactly how the software or experiment is started.
-
-## Test Procedure
-
-Describe how functionality is verified.
-
-## Expected Results
-
-Record predicted results.
-
-## Actual Results
-
-Record measured results.
-
-## Analysis
-
-Compare expected and actual behavior.
-
-## Problems Encountered
-
-Document problems.
-
-## Root Cause & Resolution
-
-Explain the diagnostic process and solution.
-
-## Lessons Learned
-
-Explain the engineering lessons from the lab.
-
-## Evidence
-
-Include:
-
-- photographs
-- data files
-- terminal output
-- test results
-- Git commit
-
-## Sources
-
-List documentation and datasheets used.
-```
-
-## Acceptance Criteria
-
-The README is complete when another developer can reproduce the lab without asking the original developer how it was built.
-
----
-
-# Artifact 02: Circuit or System Schematic
-
-## Purpose
-
-The schematic describes the electrical or logical architecture.
-
-For an electronics lab, show:
-
-- Power
-- Ground
-- Components
-- Component values
-- GPIO pins
-- Signals
-- Connections
-
-For software/system labs, create a block or architecture diagram instead.
-
-## Directory
-
-```text
-diagrams/
-```
-
-Create it:
+Create files:
 
 ```bash
-mkdir -p diagrams
+touch src/transistor_switch.py
+touch src/transistor_test_sequence.py
+touch tests/test-procedure.md
+touch data/transistor-measurements.csv
 ```
-
-## Recommended File Names
-
-```text
-diagrams/schematic.png
-diagrams/wiring-diagram.png
-diagrams/system-architecture.png
-diagrams/state-machine.png
-diagrams/control-loop.png
-```
-
-## Creation Process
-
-1. Read the component datasheets.
-2. Identify power requirements.
-3. Identify ground.
-4. Identify signal connections.
-5. Label every GPIO.
-6. Include resistor/component values.
-7. Show signal direction when helpful.
-8. Export the diagram.
-9. Save it under `diagrams/`.
-10. Embed it in the README.
-
-Example:
-
-```markdown
-diagrams/gpio-led-schematic.png
-```
-
-## Recommended Tools
-
-Use an appropriate tool such as:
-
-- KiCad
-- Fritzing
-- diagrams.net / draw.io
-- Mermaid for software/system diagrams
-
-## Acceptance Criteria
-
-The schematic and the physical circuit must agree.
-
-If the schematic says:
-
-```text
-GPIO25
-```
-
-but the circuit uses:
-
-```text
-GPIO17
-```
-
-the artifact fails review until one is corrected.
 
 ---
 
-# Artifact 03: Wiring and Pin-Mapping Table
-
-## Purpose
-
-The pin table connects the schematic, software, and physical build.
-
-Create the table inside the lab README.
-
-Example:
-
-```markdown
-| Device | BCM GPIO | Physical Pin | Direction | Connection | Notes |
-|---|---:|---:|---|---|---|
-| Red LED | GPIO25 | 22 | Output | LED anode | Series resistor |
-| Green LED | GPIO17 | 11 | Output | LED anode | Series resistor |
-| Ground | GND | 6 | Ground | Breadboard ground rail | Common ground |
-```
-
-For buses:
-
-```markdown
-| Signal | Raspberry Pi GPIO | Physical Pin | Device |
-|---|---|---:|---|
-| SDA | GPIO2 | 3 | I2C device |
-| SCL | GPIO3 | 5 | I2C device |
-```
-
-## Process
+# 🔬 19. Phase A - Identify the Transistor
 
 Before wiring:
 
-1. Determine each signal.
-2. Find the correct Raspberry Pi GPIO.
-3. Record both BCM and physical pin number where applicable.
-4. Record signal direction.
-5. Record the destination.
-6. Verify voltage compatibility.
-7. Compare the completed table against the schematic.
+1. Remove transistor from the breadboard.
+2. Read the printed marking.
+3. Record the marking.
+4. Identify the manufacturer if possible.
+5. Find the manufacturer datasheet.
+6. Identify the package.
+7. Find its pin diagram.
+8. Record Base, Collector, and Emitter.
+9. Add the source to the README.
+10. Create the pinout-reference artifact.
 
-## Acceptance Criteria
+Do not continue until complete.
 
-Three things must agree:
+---
+
+# 🏗️ 20. Phase B - Build the Load Path
+
+With power OFF:
+
+Build:
 
 ```text
-Python code
-    =
-Pin table
-    =
-Physical wiring
++3.3 V
+   ↓
+LED resistor
+   ↓
+LED
+   ↓
+Collector
+   ↓
+Transistor
+   ↓
+Emitter
+   ↓
+GND
+```
+
+Verify each connection against the schematic.
+
+---
+
+# 🏗️ 21. Phase C - Build the Control Path
+
+Connect:
+
+```text
+GPIO18
+   ↓
+1 kΩ resistor
+   ↓
+Base
+```
+
+Trace the complete system:
+
+```text
+                 +3.3 V
+                    │
+                  LOAD
+                    │
+                    C
+GPIO18 ── 1 kΩ ── B   NPN
+                    E
+                    │
+                   GND
 ```
 
 ---
 
-# Artifact 04: Python Source Code
+# 💻 22. Software Implementation
 
-## Purpose
-
-The `src/` directory contains the software implementation.
-
-Create it:
-
-```bash
-mkdir -p src
-```
-
-Create the initial file:
-
-```bash
-touch src/main.py
-```
-
-Example structure:
+File:
 
 ```text
-src/
-├── main.py
-├── sensors.py
-├── controller.py
-├── display.py
-└── logger.py
+src/transistor_switch.py
 ```
 
-Do not create multiple modules merely to make the repository appear complicated.
-
-Split code when components have clear responsibilities.
-
-## Basic Python Standard
-
-Prefer:
+Suggested implementation:
 
 ```python
-def read_sensor():
-    pass
+from time import sleep
+
+from gpiozero import OutputDevice
 
 
-def update_display(value):
-    pass
+TRANSISTOR_PIN = 18
+
+transistor = OutputDevice(
+    TRANSISTOR_PIN,
+    active_high=True,
+    initial_value=False,
+)
 
 
-def main():
-    value = read_sensor()
-    update_display(value)
+try:
+    print("TRANSISTOR: OFF")
+    transistor.off()
+    sleep(2)
 
+    print("TRANSISTOR: ON")
+    transistor.on()
+    sleep(2)
 
-if __name__ == "__main__":
-    main()
+    print("TRANSISTOR: OFF")
+    transistor.off()
+
+finally:
+    transistor.off()
+    transistor.close()
 ```
-
-over putting the entire application at module scope.
-
-## Naming
-
-Prefer:
-
-```python
-temperature_c
-servo_angle
-alarm_active
-target_angle
-```
-
-instead of:
-
-```python
-x
-a
-thing
-data2
-```
-
-unless short names have a clear mathematical meaning.
-
-## Run the Application
-
-From the lab directory:
-
-```bash
-python src/main.py
-```
-
-Document the exact command in `README.md`.
-
-## Acceptance Criteria
-
-The source code should:
-
-- Be readable
-- Use meaningful names
-- Avoid unnecessary duplication
-- Separate major responsibilities
-- Handle expected errors
-- Avoid unexplained magic numbers
-- Run using the documented command
-- Avoid unhandled exceptions during nominal operation
 
 ---
 
-# Artifact 05: Bench Photo or Demonstration Media
+# 🧠 23. Why `OutputDevice`?
 
-## Purpose
+In Week 2, the software controlled an LED directly:
 
-Media provides evidence that the physical system was actually assembled and tested.
+```python
+LED(25)
+```
+
+In Week 4, GPIO18 is not logically "the LED."
+
+GPIO18 controls:
+
+```text
+Transistor control input
+```
+
+Therefore:
+
+```python
+OutputDevice(18)
+```
+
+communicates the abstraction more accurately.
+
+The program is commanding:
+
+```text
+CONTROL OUTPUT
+```
+
+not directly modeling the load itself.
+
+---
+
+# ▶️ 24. Run the Switch
+
+From:
+
+```text
+04-transistors/
+```
+
+run:
+
+```bash
+python src/transistor_switch.py
+```
+
+Expected terminal output:
+
+```text
+TRANSISTOR: OFF
+TRANSISTOR: ON
+TRANSISTOR: OFF
+```
+
+Expected physical behavior:
+
+```text
+LED OFF
+  ↓
+LED ON
+  ↓
+LED OFF
+```
+
+Actual:
+
+```text
+[record]
+```
+
+---
+
+# 📏 25. Measurement Procedure
+
+Measurements are taken relative to the circuit ground where applicable.
+
+Record meter settings and probe locations.
+
+> Avoid moving wiring while the circuit is powered.
+
+---
+
+# 26. Measure GPIO18
+
+## OFF State
+
+```text
+GPIO18 = __________ V
+```
+
+## ON State
+
+```text
+GPIO18 = __________ V
+```
+
+---
+
+# 27. Measure Base-Emitter Voltage
+
+Measure:
+
+```text
+V_BE
+```
+
+Conceptually:
+
+```text
+Base
+  ↕ meter
+Emitter
+```
+
+---
+
+## OFF
+
+```text
+V_BE_OFF = __________ V
+```
+
+## ON
+
+```text
+V_BE_ON = __________ V
+```
+
+---
+
+# 28. Measure Collector-Emitter Voltage
+
+Measure:
+
+```text
+V_CE
+```
+
+Conceptually:
+
+```text
+Collector
+    ↕ meter
+Emitter
+```
+
+---
+
+## OFF
+
+```text
+V_CE_OFF = __________ V
+```
+
+## ON
+
+```text
+V_CE_ON = __________ V
+```
+
+---
+
+# 🧮 29. Calculate Actual Base Current
+
+A safer practical calculation is based on the voltage measured across the base resistor.
+
+Measure the voltage across the 1 kΩ resistor while ON:
+
+```text
+V_RB = __________ V
+```
+
+Measure the actual resistor value with power removed:
+
+```text
+R_B = __________ Ω
+```
+
+Calculate:
+
+```text
+I_B = V_RB / R_B
+```
+
+Substitute:
+
+```text
+I_B = __________ / __________
+```
+
+Result:
+
+```text
+I_B = __________ A
+```
+
+Convert:
+
+```text
+I_B = __________ mA
+```
+
+---
+
+# 📊 30. Measurement Dataset
 
 Create:
 
-```bash
-mkdir -p media
-```
-
-Suggested names:
-
 ```text
-media/bench-overview.jpg
-media/wiring-closeup.jpg
-media/test-result.jpg
-media/demo.mp4
-```
-
-## Photograph Checklist
-
-A useful photograph should show:
-
-- Raspberry Pi
-- Breadboard
-- Relevant components
-- Wiring
-- Power source
-- Observable output
-
-Avoid photographs where the important wiring cannot be seen.
-
-## Add to README
-
-```markdown
-## Bench Setup
-
-media/bench-overview.jpg
-```
-
-## Acceptance Criteria
-
-Another developer should be able to compare the photograph against the wiring table and schematic.
-
----
-
-# Artifact 06: Test Procedure
-
-## Purpose
-
-The test procedure tells another engineer exactly how to reproduce the verification.
-
-Create:
-
-```text
-tests/test-procedure.md
-```
-
-Create the directory and file:
-
-```bash
-mkdir -p tests
-touch tests/test-procedure.md
+data/transistor-measurements.csv
 ```
 
 Template:
 
-```markdown
-# Test Procedure
-
-## Preconditions
-
-- Wiring inspected
-- Correct supply voltage verified
-- Required software installed
-- Virtual environment active
-
-## Test T01 - Power-On State
-
-### Steps
-
-1. Disconnect actuator power.
-2. Verify wiring.
-3. Apply system power.
-4. Start the application.
-5. Observe initial state.
-
-### Expected Result
-
-System enters the documented safe/default state.
-
-### Actual Result
-
-Record observation.
-
-### Result
-
-PASS / FAIL
-
-### Evidence
-
-Reference photograph, log, measurement, or data file.
-```
-
-## Acceptance Criteria
-
-A different developer can execute the test without needing additional instructions.
-
----
-
-# Artifact 07: Test Results and Data
-
-## Purpose
-
-Test results provide quantitative evidence.
-
-Create:
-
-```bash
-mkdir -p data
-```
-
-Possible files:
-
-```text
-data/measurements.csv
-data/telemetry.csv
-data/pid-log.csv
-data/test-results.csv
-```
-
-Example:
-
 ```csv
-test_id,expected,actual,result
-T01,3.30,3.28,PASS
-T02,LED ON,LED ON,PASS
-T03,LED OFF,LED OFF,PASS
+test_id,state,gpio_v,vbe_v,vce_v,base_resistor_v,base_current_ma,led_state
+T01,OFF,,,,,,OFF
+T02,ON,,,,,,ON
+T03,OFF,,,,,,OFF
 ```
 
-For measurements, always include units in either:
-
-- column names,
-- metadata,
-- or README documentation.
-
-Better:
-
-```csv
-sample,time_s,voltage_v
-1,0.0,3.28
-2,1.0,3.27
-3,2.0,3.28
-```
-
-than:
-
-```csv
-1,0,3.28
-2,1,3.27
-```
-
-## Acceptance Criteria
-
-The recorded data should support the conclusion made in the README.
+Populate only with measured or calculated experimental values.
 
 ---
 
-# Artifact 08: Problems Encountered
+# 🧪 31. Test Procedure
 
-## Purpose
+## T01 - Power-On Default
 
-Engineering documentation includes failures.
+### Purpose
 
-Add this section to `README.md`:
+Verify that the load begins in a safe OFF state.
 
-```markdown
-## Problems Encountered
-
-### Problem 1 - LED Did Not Illuminate
-
-**Observed behavior**
-
-The application executed without an exception, but the LED remained off.
-
-**Expected behavior**
-
-The LED should illuminate when GPIO25 is HIGH.
-
-**Evidence**
-
-Measured voltage at the GPIO output:
+### Expected
 
 ```text
-3.29 V
+GPIO18     = LOW
+Transistor = OFF
+LED        = OFF
 ```
 
-The output was therefore present even though the LED remained off.
-```
-
-Do not write:
+### Actual
 
 ```text
-The circuit didn't work.
+[record]
 ```
 
-Describe the actual symptom.
-
-## Acceptance Criteria
-
-Each problem should identify:
-
-- observed behavior
-- expected behavior
-- relevant evidence
-
----
-
-# Artifact 09: Root Cause and Resolution
-
-## Purpose
-
-This proves debugging ability.
-
-Continue the problem documentation with:
-
-```markdown
-## Root Cause & Resolution
-
-### Problem 1
-
-**Hypothesis 1**
-
-Python did not drive the GPIO HIGH.
-
-**Test**
-
-Measured GPIO output.
-
-**Result**
-
-3.29 V measured.
-
-**Conclusion**
-
-Hypothesis rejected.
-
----
-
-**Hypothesis 2**
-
-LED polarity is incorrect.
-
-**Test**
-
-Power removed and LED orientation inspected.
-
-**Result**
-
-LED installed backwards.
-
-**Root Cause**
-
-LED polarity reversed.
-
-**Resolution**
-
-LED orientation corrected.
-
-**Retest**
-
-T01 repeated.
-
-**Result**
-
-PASS.
-```
-
-The important pattern is:
-
-```text
-Symptom
-   ↓
-Hypothesis
-   ↓
-Test
-   ↓
-Evidence
-   ↓
-Conclusion
-   ↓
-Correction
-   ↓
-Retest
-```
-
-## Acceptance Criteria
-
-A resolution is not complete until the failed test has been rerun.
-
----
-
-# Artifact 10: Lessons Learned
-
-## Purpose
-
-This connects the experiment to engineering knowledge.
-
-Add to the README:
-
-```markdown
-## Lessons Learned
-
-### Technical
-
-I learned that GPIO numbering in the Python program must match the BCM number documented in the wiring table.
-
-### Debugging
-
-I learned to verify electrical output before changing software that is already executing correctly.
-
-### Engineering
-
-I learned that a working prototype alone is insufficient evidence. Measurements and repeatable tests are necessary to demonstrate that the design behaves as expected.
-
-### Next Improvement
-
-The next revision will move pin assignments into named configuration constants.
-```
-
-Avoid:
-
-```text
-I learned a lot.
-```
-
-Explain **what changed in your understanding**.
-
----
-
-# 🧪 Standard Test Matrix
-
-Use this pattern when appropriate:
-
-| Test ID | Test | Expected Result | Actual Result | Status | Evidence |
-|---|---|---|---|---|---|
-| T01 | Power-on state | Safe default state | | ⬜ | |
-| T02 | Normal operation | Correct output | | ⬜ | |
-| T03 | Boundary condition | Bounded response | | ⬜ | |
-| T04 | Fault condition | Fault detected | | ⬜ | |
-| T05 | Recovery | Normal operation restored | | ⬜ | |
-
-Status values:
+### Status
 
 ```text
 ⬜ NOT RUN
-✅ PASS
-❌ FAIL
-⚠️ BLOCKED
 ```
 
 ---
 
-# 📊 Expected vs. Actual Analysis
+# 32. T02 - Transistor ON
 
-When measurements are available, compare prediction and observation.
+Command:
 
-Example:
+```python
+transistor.on()
+```
 
-| Measurement | Expected | Actual | Difference | Result |
-|---|---:|---:|---:|---|
-| Supply Voltage | 3.30 V | 3.28 V | -0.02 V | PASS |
-| LED Current | 5.9 mA | 5.7 mA | -0.2 mA | PASS |
+Expected:
 
-Do not hide differences.
+```text
+GPIO18 = HIGH
+LED    = ON
+```
 
-Explain them.
+Measure:
 
-Possible contributors include:
+```text
+GPIO18 = ________ V
+V_BE   = ________ V
+V_CE   = ________ V
+```
 
-- component tolerance
-- measurement uncertainty
-- supply variation
-- contact resistance
-- sensor noise
-- calibration error
-- timing variation
+Status:
+
+```text
+⬜ NOT RUN
+```
 
 ---
 
-# 🌿 Git Workflow
+# 33. T03 - Transistor OFF
 
-Each lab should have traceable Git history.
+Command:
 
-Start by checking repository state:
+```python
+transistor.off()
+```
+
+Expected:
+
+```text
+GPIO18 = LOW
+LED    = OFF
+```
+
+Measure:
+
+```text
+GPIO18 = ________ V
+V_BE   = ________ V
+V_CE   = ________ V
+```
+
+Status:
+
+```text
+⬜ NOT RUN
+```
+
+---
+
+# 34. T04 - Repeatability
+
+Repeat:
+
+```text
+OFF → ON → OFF
+```
+
+multiple times.
+
+Expected:
+
+- repeatable LED behavior
+- repeatable measured states
+- no program crash
+- no unexpected heating
+
+Actual:
+
+```text
+[record]
+```
+
+Status:
+
+```text
+⬜ NOT RUN
+```
+
+---
+
+# 🧪 35. Compare OFF vs. ON
+
+| Measurement | OFF | ON | Interpretation |
+|---|---:|---:|---|
+| GPIO18 | `[measure]` | `[measure]` | Control state |
+| V_BE | `[measure]` | `[measure]` | Base-emitter behavior |
+| V_CE | `[measure]` | `[measure]` | Switch state |
+| LED | `[observe]` | `[observe]` | Load state |
+
+---
+
+# 🔬 36. Saturation Investigation
+
+The experiment is intended to investigate operation of the BJT as a switch.
+
+When sufficiently driven ON in this circuit, the transistor should exhibit a relatively small collector-emitter voltage compared with its OFF state.
+
+Do not simply write:
+
+```text
+"The transistor saturated."
+```
+
+because the LED illuminated.
+
+Support the conclusion with:
+
+```text
+V_CE measurement
+```
+
+and compare the measured condition against the relevant device datasheet and the actual load/base-current conditions.
+
+---
+
+# 🐞 37. Intentional Safe Fault
+
+Use a safe, low-energy diagnostic fault.
+
+Recommended:
+
+> With power removed, disconnect the **base resistor from GPIO18**.
+
+Then restore power and run the switching program.
+
+---
+
+## Prediction
+
+Before performing the fault:
+
+> [What do you expect?]
+
+---
+
+## Terminal Behavior
+
+Does the Python application still print:
+
+```text
+TRANSISTOR: ON
+```
+
+?
+
+```text
+YES / NO
+```
+
+---
+
+## Physical Behavior
+
+Does the LED turn on?
+
+```text
+YES / NO
+```
+
+---
+
+# 🔍 38. Diagnostic Reasoning
+
+This demonstrates an important principle:
+
+```text
+Software command
+      ≠
+Proof of physical actuation
+```
+
+The terminal can report:
+
+```text
+TRANSISTOR: ON
+```
+
+while the electrical control path is physically broken.
+
+---
+
+## Layer 1 - Software
+
+Question:
+
+```text
+Did the application execute?
+```
+
+Evidence:
+
+```text
+[record]
+```
+
+---
+
+## Layer 2 - GPIO
+
+Measure:
+
+```text
+GPIO18 = __________ V
+```
+
+Conclusion:
+
+```text
+[record]
+```
+
+---
+
+## Layer 3 - Base Path
+
+Power off.
+
+Inspect:
+
+```text
+GPIO18
+   ↓
+1 kΩ
+   ↓
+Base
+```
+
+Result:
+
+```text
+[record]
+```
+
+---
+
+## Layer 4 - Load Path
+
+Inspect:
+
+```text
+Supply
+  ↓
+LED resistor
+  ↓
+LED
+  ↓
+Collector
+  ↓
+Emitter
+  ↓
+Ground
+```
+
+Result:
+
+```text
+[record]
+```
+
+---
+
+## Root Cause
+
+```text
+[verified root cause]
+```
+
+---
+
+# 🔧 39. Resolution
+
+Correction:
+
+```text
+[record]
+```
+
+Retest:
+
+```text
+T02 - Transistor ON
+```
+
+Result:
+
+```text
+⬜ NOT RUN
+```
+
+Then repeat:
+
+```text
+T03 - Transistor OFF
+```
+
+Result:
+
+```text
+⬜ NOT RUN
+```
+
+---
+
+# 📷 40. Required Evidence
+
+Store:
+
+```text
+media/bench-overview.jpg
+media/transistor-closeup.jpg
+media/led-off.jpg
+media/led-on.jpg
+```
+
+---
+
+## Transistor Close-Up
+
+The image should make it possible to compare the component orientation against:
+
+```text
+diagrams/transistor-pinout-reference.png
+```
+
+---
+
+## Bench Overview
+
+The photograph should show:
+
+- Raspberry Pi
+- GPIO18 connection
+- base resistor
+- transistor
+- load resistor
+- LED
+- common ground
+- overall circuit layout
+
+---
+
+# 📊 41. Test Summary
+
+| Test | Requirement | Status | Evidence |
+|---|---|---|---|
+| T01 | Safe OFF startup | ⬜ | Photo / measurement |
+| T02 | GPIO-driven ON | ⬜ | CSV + LED photo |
+| T03 | GPIO-driven OFF | ⬜ | CSV + LED photo |
+| T04 | Repeatability | ⬜ | Test log |
+| T05 | Safe fault detected | ⬜ | Diagnostic record |
+| T06 | Fault recovered | ⬜ | Retest |
+
+---
+
+# 📈 42. Expected vs. Actual Analysis
+
+| Parameter | Prediction | Actual | Difference / Observation |
+|---|---:|---:|---|
+| GPIO OFF | ≈ 0 V | `[measure]` | `[analyze]` |
+| GPIO ON | ≈ 3.3 V | `[measure]` | `[analyze]` |
+| V_BE ON | ≈ 0.7 V initial estimate | `[measure]` | `[analyze]` |
+| Base current | ≈ 2.6 mA initial estimate | `[calculate]` | `[analyze]` |
+| V_CE OFF | `[predict]` | `[measure]` | `[analyze]` |
+| V_CE ON | Low relative to OFF | `[measure]` | `[analyze]` |
+
+---
+
+# 🧠 43. Analysis Questions
+
+## 1. Why did the GPIO not directly power the load path in this design?
+
+> [Student answer]
+
+---
+
+## 2. What happened to V_CE when the transistor transitioned ON?
+
+> [Student answer supported by measurement.]
+
+---
+
+## 3. What happened to V_BE?
+
+> [Student answer supported by measurement.]
+
+---
+
+## 4. How close was calculated base current to the pre-lab prediction?
+
+```text
+Predicted = __________ mA
+Actual    = __________ mA
+Difference = _________ mA
+```
+
+Explain:
+
+> [Student analysis]
+
+---
+
+## 5. Which path carried the control signal?
+
+> [Student answer]
+
+---
+
+## 6. Which path supplied the LED load current?
+
+> [Student answer]
+
+---
+
+# 🚀 44. Improvement
+
+Select at least one evidence-based improvement.
+
+Possibilities:
+
+```text
+Improve wire color conventions
+Improve transistor pin labeling
+Refactor software configuration
+Add measurement test points
+Improve error/cleanup behavior
+Improve diagram labels
+```
+
+---
+
+## Improvement Selected
+
+```text
+[record]
+```
+
+## Why?
+
+> [Student explanation]
+
+## Before
+
+```text
+[record]
+```
+
+## After
+
+```text
+[record]
+```
+
+## Verification
+
+```text
+[Test ID]
+```
+
+---
+
+# 🎓 45. Lessons Learned
+
+## Electronics
+
+> [What did this experiment teach about transistor switching?]
+
+---
+
+## Control vs. Power
+
+> [Explain the distinction between the GPIO control path and the load-current path.]
+
+---
+
+## Datasheets
+
+> [Why was the actual package pinout verified instead of assumed?]
+
+---
+
+## Measurement
+
+> [What did V_BE and V_CE reveal that simply watching the LED could not?]
+
+---
+
+## Software
+
+> [Why was `OutputDevice` a reasonable abstraction?]
+
+---
+
+## Debugging
+
+> [What did the disconnected-base fault demonstrate?]
+
+---
+
+## Robotics
+
+> [How does this architecture prepare the system to control larger loads later?]
+
+---
+
+# 🧠 46. Knowledge Check
+
+## Question 1
+
+What are the three terminals of a BJT?
+
+### Answer
+
+```text
+Base
+Collector
+Emitter
+```
+
+---
+
+## Question 2
+
+What role does the Base play in this switching circuit?
+
+### Answer
+
+> The Base is the transistor control terminal. Current through the GPIO/base-resistor path controls the transistor's switching state.
+
+---
+
+## Question 3
+
+Why is there a resistor between GPIO18 and the Base?
+
+### Answer
+
+> The resistor limits current in the GPIO-to-base control path.
+
+---
+
+## Question 4
+
+What is a low-side switch?
+
+### Answer
+
+> A switching topology in which the switching device is located between the load and the circuit return/ground.
+
+---
+
+## Question 5
+
+Why shouldn't the student determine the transistor pinout solely by looking at the flat face?
+
+### Answer
+
+> The physical lead assignment depends on the actual device and package. It must be verified against the datasheet for the exact component being used.
+
+---
+
+## Question 6
+
+If Python prints:
+
+```text
+TRANSISTOR: ON
+```
+
+but the LED remains dark, has Python proven that the transistor is physically ON?
+
+### Answer
+
+> No. The terminal output proves that the software reached that command path. The GPIO voltage, base connection, transistor orientation, load path, and component behavior still need to be verified.
+
+---
+
+## Question 7
+
+Why measure V_CE?
+
+### Answer
+
+> The collector-emitter voltage provides electrical evidence of how the transistor is behaving as a switch and allows ON and OFF conditions to be compared quantitatively.
+
+---
+
+## Question 8
+
+Why measure V_BE?
+
+### Answer
+
+> Measuring the base-emitter voltage provides evidence about the electrical condition of the transistor's control junction when the device is being driven.
+
+---
+
+## Question 9
+
+What happens between Week 4 and Week 5?
+
+### Answer
+
+> Week 4 establishes transistor switching using a low-current LED load. Week 5 applies the control/load separation concept to an inductive DC motor circuit with the additional protection and power considerations required by that load.
+
+---
+
+# 🗂️ 47. Required Artifact Checklist
+
+## Artifact 01 - README
+
+- [x] Objectives created.
+- [x] Theory created.
+- [ ] Experimental fields completed.
+
+## Artifact 02 - Circuit Schematic
+
+- [ ] `diagrams/week04-bjt-switch-schematic.png`
+
+## Artifact 03 - Pin / Wiring Documentation
+
+- [x] GPIO18 documented.
+- [ ] Exact transistor pinout documented.
+- [ ] Datasheet evidence stored.
+
+## Artifact 04 - Python Source
+
+- [ ] `src/transistor_switch.py`
+- [ ] `src/transistor_test_sequence.py`
+- [ ] Software executes successfully.
+
+## Artifact 05 - Bench Evidence
+
+- [ ] `media/bench-overview.jpg`
+- [ ] `media/transistor-closeup.jpg`
+- [ ] `media/led-off.jpg`
+- [ ] `media/led-on.jpg`
+
+## Artifact 06 - Test Procedure
+
+- [ ] Test procedure completed.
+
+## Artifact 07 - Test Results
+
+- [ ] GPIO voltage recorded.
+- [ ] V_BE recorded.
+- [ ] V_CE recorded.
+- [ ] Base-resistor voltage recorded.
+- [ ] Base current calculated.
+- [ ] `data/transistor-measurements.csv` completed.
+
+## Artifact 08 - Problems Encountered
+
+- [ ] Intentional safe fault recorded.
+- [ ] Unexpected issues recorded.
+
+## Artifact 09 - Root Cause & Resolution
+
+- [ ] Diagnostic hypotheses documented.
+- [ ] Root cause verified.
+- [ ] Correction implemented.
+- [ ] Failed test repeated.
+
+## Artifact 10 - Lessons Learned
+
+- [ ] Transistor lesson documented.
+- [ ] Datasheet lesson documented.
+- [ ] Debugging lesson documented.
+- [ ] Robotics lesson documented.
+
+---
+
+# ✅ 48. Definition of Done
+
+Week 4 is complete only when:
+
+```text
+[ ] Exact transistor identified
+[ ] Manufacturer identified where possible
+[ ] Package identified
+[ ] Datasheet obtained
+[ ] Base pin verified
+[ ] Collector pin verified
+[ ] Emitter pin verified
+[ ] Pinout artifact created
+[ ] GPIO18 identified
+[ ] Base resistor installed
+[ ] LED current-limiting resistor installed
+[ ] Schematic completed
+[ ] Control path explained
+[ ] Load path explained
+[ ] Base-current prediction completed
+[ ] Circuit built
+[ ] Python control completed
+[ ] Safe startup OFF verified
+[ ] Transistor ON tested
+[ ] Transistor OFF tested
+[ ] GPIO voltage measured
+[ ] V_BE measured
+[ ] V_CE measured
+[ ] Base-resistor voltage measured
+[ ] Actual base current calculated
+[ ] ON vs OFF measurements compared
+[ ] Intentional safe fault introduced
+[ ] Fault diagnosed
+[ ] Fault corrected
+[ ] Failed test rerun
+[ ] Measurement CSV completed
+[ ] Bench evidence captured
+[ ] Analysis completed
+[ ] Lessons learned completed
+[ ] Knowledge check completed
+[ ] README reviewed
+[ ] Git evidence committed
+[ ] Changes pushed
+```
+
+---
+
+# 🌿 49. Git Evidence
+
+Check repository status:
 
 ```bash
 git status
 ```
 
-Update the local branch when appropriate:
+Review Week 4:
 
 ```bash
-git pull --rebase
+git diff -- 04-transistors/
 ```
 
-Create or edit the lab files.
-
-Then inspect:
+Stage Week 4:
 
 ```bash
-git status
-git diff
+git add 04-transistors/
 ```
 
-Stage only the relevant files:
+Review staged evidence:
 
 ```bash
-git add 01-electronics/
+git diff --cached
 ```
 
 Commit:
 
 ```bash
-git commit -m "feat(electronics): complete week 1 LED lab"
+git commit -m "feat(transistors): complete week 4 bjt switching lab"
 ```
 
 Push:
@@ -1294,1224 +1794,114 @@ Verify:
 git status
 ```
 
-A clean result should report:
+---
+
+## Evidence Commit
 
 ```text
-nothing to commit, working tree clean
+[commit hash]
 ```
 
 ---
 
-# 📝 Commit Message Convention
+# 📚 50. Sources
 
-Use descriptive commits.
+## Exact Transistor Manufacturer Datasheet
 
-Recommended pattern:
+**Part:** `[record exact part number]`
 
-```text
-type(scope): description
-```
+**Manufacturer:** `[record]`
 
-Examples:
+**Package:** `[record]`
 
-```text
-feat(gpio): add two-led status controller
-```
+**URL:**
 
 ```text
-test(inputs): document debounce comparison
+[exact manufacturer datasheet URL]
 ```
 
-```text
-fix(servo): clamp calibrated endpoint range
-```
+Used for:
 
-```text
-docs(electronics): add measured voltage results
-```
-
-```text
-refactor(pid): separate controller from sensor acquisition
-```
-
-Useful types:
-
-```text
-feat
-fix
-test
-docs
-refactor
-chore
-```
-
-Avoid messages such as:
-
-```text
-update
-```
-
-```text
-stuff
-```
-
-```text
-fixed it
-```
-
-```text
-changes
-```
-
-The commit history is part of the engineering documentation.
+- Base pin
+- Collector pin
+- Emitter pin
+- Device ratings
+- Switching characteristics
 
 ---
 
-# 🛡️ Hardware Safety Rules
+## Raspberry Pi Hardware Documentation
 
-## Power Off Before Wiring
+Used for:
 
-Disconnect power before changing physical connections.
-
----
-
-## Verify Rails Before Connecting GPIO
-
-Measure the power rail with a multimeter before connecting sensitive components or Raspberry Pi GPIO.
-
----
-
-## GPIO Is a Control Interface
-
-Do not use GPIO as the power source for motors or other high-current loads.
-
-Use an appropriate switching/driver stage.
-
----
-
-## Common Ground
-
-When an external supply provides power to a device controlled by the Raspberry Pi, verify whether the design requires a common signal reference.
-
----
-
-## Inductive Loads
-
-Motors, relays, and similar inductive loads require appropriate switching and transient protection.
-
-Verify the switching device and protection components against the actual load requirements.
-
----
-
-## Component Pinouts
-
-Never assume a transistor, sensor, IC, or module has the same physical pinout as a visually similar component.
-
-Verify:
+- GPIO HIGH/LOW behavior
+- GPIO electrical safety
+- GPIO vs. higher-current load distinction
 
 ```text
-Manufacturer
-Part number
-Package
-Datasheet
-Pinout
-```
-
-before wiring.
-
----
-
-## I2C Voltage Compatibility
-
-Do not assume that an I2C module powered from 5 V presents 3.3 V-safe SDA/SCL levels.
-
-Measure and verify the electrical interface first.
-
-Use appropriate level translation when required by the actual module.
-
----
-
-## Servo Power
-
-Servos should use an appropriate external supply rather than relying on GPIO for power.
-
-Verify common ground where required by the signal architecture.
-
----
-
-## Motors
-
-All instructional motor experiments in this curriculum are **propeller-free bench tests**.
-
-Do not attach propellers or other flight hardware during these labs.
-
----
-
-# 🐞 Debugging Workflow
-
-When a system fails, work from fundamentals upward.
-
-## Step 1 - Power
-
-```text
-Is the correct voltage present?
-```
-
-## Step 2 - Ground
-
-```text
-Is the required reference/common ground present?
-```
-
-## Step 3 - Wiring
-
-```text
-Does the physical circuit match the pin table?
-```
-
-## Step 4 - Component Orientation
-
-```text
-Are polarized or pin-specific components installed correctly?
-```
-
-## Step 5 - Interface
-
-```text
-Does the OS detect the I2C/SPI/etc. device?
-```
-
-## Step 6 - Minimal Software Test
-
-Reduce the system.
-
-Example:
-
-```python
-from gpiozero import LED
-from time import sleep
-
-led = LED(25)
-
-led.on()
-sleep(2)
-led.off()
-```
-
-If the minimal test works, the hardware path is probably functional and attention can move up the software stack.
-
-## Step 7 - Integration
-
-Reintroduce one subsystem at a time.
-
-Avoid changing multiple variables simultaneously during diagnosis.
-
----
-
-# 🧪 Software Testing Strategy
-
-The repository uses multiple levels of testing.
-
-## Level 1 - Pure Unit Test
-
-Test mathematics or logic without hardware.
-
-Examples:
-
-```text
-mapping
-clamping
-filtering
-PID calculations
-state transitions
-unit conversions
+https://www.raspberrypi.com/documentation/computers/raspberry-pi.html
 ```
 
 ---
 
-## Level 2 - Component Test
+# 🏁 51. Lab Completion
 
-Test one physical subsystem.
-
-Examples:
+**Final Status:**
 
 ```text
-LED
-button
-servo
-ADC
-LCD
-IMU
+🟡 IN PROGRESS
+```
+
+**Completion Date:**
+
+```text
+Not yet completed
+```
+
+**Final Evidence Commit:**
+
+```text
+Not yet assigned
 ```
 
 ---
 
-## Level 3 - Integration Test
+# 🎫 Exit Ticket
 
-Combine several subsystems.
+After completing Week 4, answer:
 
-Example:
+## 1. What did I predict?
 
-```text
-Potentiometer
-     ↓
-MCP3008
-     ↓
-Python mapping
-     ↓
-Servo
-     ↓
-LCD
-```
+> [Student answer]
 
----
+## 2. What actually happened?
 
-## Level 4 - System Test
+> [Student answer]
 
-Verify the complete system.
+## 3. What did V_BE tell me?
 
-Example:
+> [Student answer supported by measurement.]
 
-```text
-Sensors
-   ↓
-State Machine
-   ↓
-Control Logic
-   ↓
-Actuators
-   ↓
-Telemetry
-   ↓
-Fault Handling
-```
+## 4. What did V_CE tell me?
 
----
+> [Student answer supported by measurement.]
 
-## Level 5 - Acceptance Test
+## 5. How much base current did I calculate from the actual measurements?
 
-The capstone uses explicit acceptance requirements.
+> [Student calculation]
 
-Each test requires:
+## 6. What was the most important failure or discrepancy?
 
-```text
-Requirement
-Procedure
-Expected Result
-Actual Result
-PASS / FAIL
-Evidence
-```
+> [Student answer]
 
----
+## 7. How did I verify the correction?
 
-# 📅 32-Week Learning Roadmap
+> [Student answer with Test ID and evidence.]
 
-## Course I - Electronics & Physical Computing
+## 8. Why should a robot use a driver/switch stage rather than treating every load like an LED attached directly to GPIO?
 
-### Week 01 - Electronics Laboratory Fundamentals
+> [Student answer]
 
-Repository:
+## 9. What principle will I carry into Week 5?
 
-```text
-01-electronics/
-```
-
-Topics:
-
-- Voltage
-- Current
-- Resistance
-- Power
-- Breadboard topology
-- Multimeter use
-- LED circuits
-- Measurements
-- Fault diagnosis
-
-Primary deliverable:
-
-**Formal engineering lab report**
-
----
-
-### Week 02 - Raspberry Pi GPIO
-
-```text
-02-gpio/
-```
-
-Build:
-
-```text
-Python
-   ↓
-GPIO
-   ↓
-LED
-```
-
-Learn:
-
-- BCM numbering
-- Physical pins
-- HIGH/LOW
-- GPIO Zero
-- Output control
-
----
-
-### Week 03 - Digital Inputs
-
-```text
-03-digital-input/
-```
-
-Learn:
-
-- Pull-up/pull-down
-- Floating inputs
-- Buttons
-- Tilt sensors
-- Contact bounce
-- Debouncing
-- Event logging
-
----
-
-### Week 04 - Transistors
-
-```text
-04-transistors/
-```
-
-Learn:
-
-```text
-GPIO
-   ↓
-Current-limited control
-   ↓
-Switching device
-   ↓
-Load
-```
-
-Focus:
-
-- BJT switching concepts
-- Base
-- Collector
-- Emitter
-- Saturation
-- Load isolation
-
----
-
-### Week 05 - Inductive Loads
-
-```text
-05-dc-motor/
-```
-
-Learn:
-
-- Inductance
-- Back EMF
-- Flyback protection
-- External load power
-- Common grounds
-- Motor startup behavior
-
----
-
-### Week 06 - PWM
-
-```text
-06-pwm/
-```
-
-Experiment with:
-
-```text
-25%
-50%
-75%
-100%
-```
-
-using:
-
-- LED
-- Protected DC motor circuit
-- Buzzer
-
----
-
-### Week 07 - Servo Systems
-
-```text
-07-servo/
-```
-
-Build:
-
-```text
-Python
-   ↓
-Servo command
-   ↓
-Mechanical pointer
-```
-
-Learn calibration and safe mechanical limits.
-
----
-
-### Week 08 - Course I Project
-
-```text
-08-state-machine/
-```
-
-Build:
-
-```text
-BOOT
- ↓
-READY
- ↓
-MOVEMENT
- ↓
-ALERT
- ↓
-RESET
-```
-
-Integrate:
-
-- Button
-- Tilt sensor
-- LEDs
-- Servo
-- Buzzer
-
----
-
-# Course II - Sensors, Data & Embedded Interfaces
-
-## Week 09 - Shift Register
-
-```text
-09-shift-register/
-```
-
-Build:
-
-```text
-Raspberry Pi
-     ↓
-DATA / CLOCK / LATCH
-     ↓
-74HC595
-     ↓
-8 LEDs
-```
-
----
-
-## Week 10 - I2C LCD
-
-```text
-10-i2c-lcd/
-```
-
-Learn:
-
-- SDA
-- SCL
-- Device addresses
-- Bus scanning
-- Voltage compatibility
-
-Build a simple status display.
-
----
-
-## Week 11 - Analog Electronics
-
-```text
-11-analog/
-```
-
-Experiment with:
-
-- Potentiometer
-- Photoresistor
-- Thermistor
-- Temperature sensor
-- Voltage dividers
-
----
-
-## Week 12 - SPI + MCP3008
-
-```text
-12-mcp3008/
-```
-
-Build:
-
-```text
-Potentiometer
-      ↓
-MCP3008 ADC
-      ↓
-SPI
-      ↓
-Raspberry Pi
-      ↓
-LCD
-```
-
----
-
-## Week 13 - Human-Machine Interface
-
-```text
-13-servo-controller/
-```
-
-Build:
-
-```text
-Potentiometer
-      ↓
-ADC
-      ↓
-Mapping
-      ↓
-Servo
-
-        +
-        
-LCD Feedback
-```
-
-Learn:
-
-- Scaling
-- Deadband
-- Clamping
-- Calibration
-
----
-
-## Week 14 - Environmental Sensors
-
-```text
-14-sensors/
-```
-
-Collect:
-
-- Temperature
-- Light
-- Other analog measurements
-
-Create:
-
-```text
-telemetry.csv
-```
-
----
-
-## Week 15 - Filtering
-
-```text
-15-filtering/
-```
-
-Compare:
-
-```text
-Raw
-Moving Average
-EMA
-Outlier Handling
-```
-
-Analyze:
-
-```text
-Noise ↔ Responsiveness
-```
-
----
-
-## Week 16 - Robotic Telemetry Console
-
-```text
-16-telemetry-console/
-```
-
-Integrate Course I and II components into a multi-screen instrumentation system.
-
----
-
-# Course III - Robotics & Control Engineering
-
-## Week 17 - Coordinate Systems
-
-Learn:
-
-```text
-X
-Y
-Z
-
-Roll
-Pitch
-Yaw
-```
-
-Define and document one consistent coordinate convention.
-
----
-
-## Week 18 - IMU
-
-Acquire:
-
-```text
-Accel X
-Accel Y
-Accel Z
-
-Gyro X
-Gyro Y
-Gyro Z
-```
-
----
-
-## Week 19 - Sensor Calibration
-
-Measure:
-
-```text
-Bias
-Offset
-Drift
-```
-
-Create:
-
-```text
-calibration.json
-```
-
----
-
-## Week 20 - Sensor Fusion
-
-Compare:
-
-```text
-Accelerometer
-      +
-Gyroscope
-      ↓
-Complementary Filter
-      ↓
-Attitude Estimate
-```
-
----
-
-## Week 21 - Closed-Loop Control
-
-Implement:
-
-```text
-Setpoint
-    ↓
-Error
-    ↓
-Controller
-    ↓
-Actuator
-    ↓
-System
-    ↓
-Sensor
-    └──────── Feedback
-```
-
----
-
-## Week 22 - PID
-
-Implement:
-
-```text
-P = Kp × error
-```
-
-```text
-I = accumulated error
-```
-
-```text
-D = rate of error change
-```
-
-Then investigate:
-
-- rise time
-- overshoot
-- settling
-- steady-state error
-- saturation
-
----
-
-## Week 23 - One-Axis Stabilizer
-
-Build a **propeller-free** stabilization trainer:
-
-```text
-IMU
- ↓
-Filter
- ↓
-PID
- ↓
-Servo
- ↓
-Platform
-```
-
----
-
-## Week 24 - Self-Leveling Instrument Platform
-
-Add:
-
-- Adjustable setpoint
-- Emergency disengage
-- Telemetry logging
-- Step-response analysis
-
-Record:
-
-```text
-timestamp
-setpoint
-measured_angle
-control_output
-error
-```
-
----
-
-# Course IV - UAV Systems Engineering
-
-## Week 25 - Quadcopter Physics & Architecture
-
-Study:
-
-- Thrust
-- Torque
-- Roll
-- Pitch
-- Yaw
-- Center of gravity
-- Motor geometry
-
-No physical propeller testing is required.
-
----
-
-## Week 26 - Flight-Controller Architecture
-
-Study:
-
-```text
-Raspberry Pi
-Companion Computer
-       ↓
-     MAVLink
-       ↓
-Flight Controller
-       ↓
-      ESCs
-       ↓
-     Motors
-```
-
-Identify which responsibilities belong to:
-
-```text
-Linux companion computer
-```
-
-versus:
-
-```text
-real-time flight controller
-```
-
----
-
-## Week 27 - PX4 SITL
-
-```text
-27-px4-sitl/
-```
-
-Build and run a simulated PX4 vehicle.
-
-Record:
-
-- PX4 version/commit
-- OS environment
-- simulator environment
-- build result
-- telemetry connection
-- troubleshooting evidence
-
----
-
-## Week 28 - Virtual Flight & Failsafe Testing
-
-```text
-28-failsafe-testing/
-```
-
-Test controlled simulated scenarios.
-
-Record for each test:
-
-```text
-Initial condition
-Fault/event
-Expected response
-Observed response
-Recovery
-Evidence
-```
-
----
-
-## Week 29 - MAVSDK Telemetry
-
-```text
-29-mavsdk/
-```
-
-Build:
-
-```text
-PX4 SITL
-   ↓
-MAVLink
-   ↓
-MAVSDK Python
-   ↓
-Telemetry
-   ↓
-Logging / Display
-```
-
-Design explicit handling for communication loss and stale telemetry.
-
----
-
-## Week 30 - UAV Power Systems
-
-```text
-30-uav-power/
-```
-
-Perform design analysis using manufacturer data.
-
-Document:
-
-- assumptions
-- units
-- component requirements
-- source data
-- calculations
-- margins
-
-This portion of the curriculum is analytical and propeller-free.
-
----
-
-## Week 31 - Aircraft Design Project
-
-```text
-31-uav-design/
-```
-
-Produce:
-
-1. Requirements
-2. Block diagram
-3. Power budget
-4. Mass budget
-5. Wiring diagram
-6. FMEA
-7. Test plan
-8. Software architecture
-
----
-
-# 🏁 Week 32 - CAPSTONE
-
-```text
-capstone/
-```
-
-# Autonomous UAV Systems Development Platform
-
-The capstone combines two systems:
-
-## Part A - Physical Robotics Trainer
-
-A low-energy, propeller-free physical system demonstrating:
-
-```text
-Sensors
-Controls
-State Machine
-Servo
-Display
-Indicators
-Fault Handling
-```
-
-## Part B - Virtual UAV
-
-```text
-PX4 SITL
-   ↓
-Gazebo
-   ↓
-MAVSDK
-   ↓
-Python Application
-   ↓
-Telemetry
-   ↓
-Physical Trainer / Logs
-```
-
----
-
-# ✅ Capstone Acceptance Tests
-
-## T01
-
-System starts in a safe/disarmed state.
-
-## T02
-
-Required sensor/interface self-tests execute.
-
-## T03
-
-Display reports system state.
-
-## T04
-
-IMU reports orientation.
-
-## T05
-
-Servo responds to controlled commands.
-
-## T06
-
-A safe simulated sensor fault produces the expected FAULT behavior.
-
-## T07
-
-Emergency control returns the trainer to its safe state.
-
-## T08
-
-Python MAVSDK application connects to PX4 SITL.
-
-## T09
-
-Simulator telemetry reaches the Python application.
-
-## T10
-
-Telemetry is stored for analysis.
-
-## T11
-
-Loss of simulator communication is detected and produces the defined safe software state.
-
-## T12
-
-The developer can explain the system's:
-
-```text
-Power paths
-Signal paths
-Software paths
-State transitions
-Safety controls
-```
-
-without relying on the wiring diagram.
-
----
-
-# 📋 Definition of Done for Every Lab
-
-A lab is complete only when:
-
-```text
-[ ] Objective documented
-[ ] Safety checks completed
-[ ] Schematic created
-[ ] BOM documented
-[ ] Pin map documented
-[ ] Predictions recorded
-[ ] Hardware/software built
-[ ] Measurements collected
-[ ] Test procedure created
-[ ] Tests executed
-[ ] Actual results recorded
-[ ] Expected vs actual analyzed
-[ ] Problems documented
-[ ] Root cause documented
-[ ] Resolution documented
-[ ] Failed test rerun
-[ ] Lessons learned documented
-[ ] Evidence stored
-[ ] README updated
-[ ] Git commit created
-[ ] Changes pushed
-```
-
----
-
-# 🧑‍💻 Engineering Standard
-
-The goal of this program is not:
-
-```text
-Make the robot work.
-```
-
-The goal is:
-
-```text
-Design it.
-Predict it.
-Build it.
-Measure it.
-Test it.
-Break it safely.
-Diagnose it.
-Fix it.
-Prove it.
-Document it.
-Improve it.
-Explain it.
-```
-
-A successful engineer should be able to answer:
-
-> **How do you know the system works?**
-
-with evidence rather than:
-
-> **Because I saw it work once.**
-
----
-
-# 📖 Official Technical References
-
-Use current official documentation when implementing labs.
-
-## Raspberry Pi
-
-- Raspberry Pi Documentation  
-  https://www.raspberrypi.com/documentation/
-
-## GPIO Zero
-
-- GPIO Zero Documentation  
-  https://gpiozero.readthedocs.io/
-
-## Visual Studio Code
-
-- VS Code Documentation  
-  https://code.visualstudio.com/docs
-
-- Remote - SSH  
-  https://code.visualstudio.com/docs/remote/ssh
-
-## Git
-
-- Git Documentation  
-  https://git-scm.com/docs
-
-## PX4
-
-- PX4 Documentation  
-  https://docs.px4.io/
-
-## MAVSDK
-
-- MAVSDK Documentation  
-  https://mavsdk.mavlink.io/
-
----
-
-# 🚀 Start Here
-
-Begin with:
-
-```text
-01-electronics/
-```
-
-Before touching the hardware:
-
-1. Read the Week 1 README.
-2. Review the schematic.
-3. Review the component list.
-4. Create the prediction table.
-5. Complete the safety inspection.
-6. Verify the power supply with a multimeter.
-
-Then follow the engineering process:
-
-```text
-DESIGN
-  ↓
-PREDICT
-  ↓
-BUILD
-  ↓
-MEASURE
-  ↓
-TEST
-  ↓
-DIAGNOSE
-  ↓
-DOCUMENT
-  ↓
-IMPROVE
-```
-
-Welcome to **Robotics Engineering I-IV**
+> [Student answer]
